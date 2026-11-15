@@ -57,13 +57,26 @@ type Props = {
   periodTitle: string
   description: string
   isFetching?: boolean
+  /** Names of the two parts of a column: [bottom (cash), top (debt_payments)] */
+  seriesLabels?: [string, string]
+  /** Text when every column is zero */
+  emptyText?: string
 }
 
 /**
  * Stacked columns of money received: cash (paid at purchase) at the baseline, debt payments on top.
  * Hover previews a column, click pins its exact amounts (phones have no hover).
  */
-export const IncomeChart = ({ granularity, items, periodTitle, description, isFetching }: Props) => {
+export const IncomeChart = ({
+  granularity,
+  items,
+  periodTitle,
+  description,
+  isFetching,
+  seriesLabels = ['Наличные', 'Оплаты долгов'],
+  emptyText = 'За этот период поступлений нет',
+}: Props) => {
+  const [firstLabel, secondLabel] = seriesLabels
   const [hovered, setHovered] = useState<number | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
 
@@ -110,16 +123,16 @@ export const IncomeChart = ({ granularity, items, periodTitle, description, isFe
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-700">
         <span className="inline-flex items-center gap-2">
           <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: CASH_COLOR }} />
-          Наличные <b className="tabular-nums">{fmt(totals.cash, 0)}</b>
+          {firstLabel} <b className="tabular-nums">{fmt(totals.cash, 0)}</b>
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: PAYMENTS_COLOR }} />
-          Оплаты долгов <b className="tabular-nums">{fmt(totals.debt_payments, 0)}</b>
+          {secondLabel} <b className="tabular-nums">{fmt(totals.debt_payments, 0)}</b>
         </span>
       </div>
 
       {maxTotal === 0 ? (
-        <div className="py-12 text-center text-sm text-slate-500">За этот период поступлений нет</div>
+        <div className="py-12 text-center text-sm text-slate-500">{emptyText}</div>
       ) : (
         <div className="mt-6 pt-2">
           <div className="flex">
@@ -176,7 +189,7 @@ export const IncomeChart = ({ granularity, items, periodTitle, description, isFe
                         }}
                         role="button"
                         aria-pressed={isSelected}
-                        aria-label={`${bucketTitle(item.key, granularity)}: всего ${fmt(item.total)} сомони, наличные ${fmt(item.cash)}, оплаты долгов ${fmt(item.debt_payments)}`}
+                        aria-label={`${bucketTitle(item.key, granularity)}: всего ${fmt(item.total)} сомони, ${firstLabel.toLowerCase()} ${fmt(item.cash)}, ${secondLabel.toLowerCase()} ${fmt(item.debt_payments)}`}
                         className={`relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-end outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                           isSelected ? 'bg-slate-200/70' : isHovered ? 'bg-slate-100/70' : ''
                         }`}
@@ -208,12 +221,12 @@ export const IncomeChart = ({ granularity, items, periodTitle, description, isFe
                             <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
                               <dt className="flex items-center gap-1.5 text-slate-500">
                                 <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: CASH_COLOR }} />
-                                Наличные ({item.cash_count})
+                                {firstLabel} ({item.cash_count})
                               </dt>
                               <dd className="text-right text-slate-800 tabular-nums">{fmt(item.cash)}</dd>
                               <dt className="flex items-center gap-1.5 text-slate-500">
                                 <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: PAYMENTS_COLOR }} />
-                                Оплаты долгов ({item.payments_count})
+                                {secondLabel} ({item.payments_count})
                               </dt>
                               <dd className="text-right text-slate-800 tabular-nums">{fmt(item.debt_payments)}</dd>
                               <dt className="border-t border-slate-100 pt-1 font-medium text-slate-700">Всего</dt>

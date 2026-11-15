@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router'
-import { LogOut, Package, Warehouse, X, Users } from 'lucide-react'
+import { LogOut, Package, Warehouse, X, Users, BarChart3 } from 'lucide-react'
 import { useAuth } from '@/features/auth/hooks/auth.hooks'
 import { paths } from '@/app/routers/constants'
 import { useLogoutMutation } from '@/features/auth/api/auth.api'
@@ -11,7 +11,7 @@ type Props = {
   toggleSidebar: () => void
 }
 
-const navigation = [
+const navigation: { to: string; label: string; icon: typeof Package; adminOnly?: boolean }[] = [
   {
     to: paths.warehousesStock(),
     label: 'Склады',
@@ -64,10 +64,16 @@ const navigation = [
     label: 'Недостающие товары',
     icon: Package,
   },
+  {
+    to: paths.salesStats(),
+    label: 'Статистика продаж',
+    icon: BarChart3,
+    adminOnly: true,
+  },
 ]
 
 const Sidebar = ({ sidebarOpen, toggleSidebar }: Props) => {
-  const { isAuth } = useAuth()
+  const { isAuth, isAdmin } = useAuth()
   const [logount, { isLoading }] = useLogoutMutation()
   const navigate = useNavigate()
   const handleLogout = async () => {
@@ -112,7 +118,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }: Props) => {
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         <nav className="space-y-1">
-          {navigation.map(({ to, label, icon: Icon }) => (
+          {navigation.filter((n) => !n.adminOnly || isAdmin).map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}

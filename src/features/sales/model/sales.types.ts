@@ -161,3 +161,47 @@ export type TSaleDraftQueryParams = {
 }
 
 export type TSaleDraftQueryResult = TSaleDraft | TSaleDraft[] | null
+
+/** Overall sales statistics (GET /sales/statistics), admin only */
+export type TSalesStatsMode = 'sales' | 'income'
+
+export type TSalesStatsParams = {
+  year: number
+  month?: number
+  store_id?: number
+  mode: TSalesStatsMode
+}
+
+/**
+ * One column. mode=sales: first = paid at once, second = sold on debt.
+ * mode=income: first = cash sales, second = debt payments.
+ * key: YYYY-MM-DD for days, YYYY-MM for months.
+ */
+export type TSalesStatsItem = {
+  key: string
+  first: number
+  second: number
+  total: number
+  first_count: number
+  second_count: number
+}
+
+export type TSalesStatistics = {
+  mode: TSalesStatsMode
+  store_id: number | null
+  year: number
+  month: number | null
+  granularity: 'day' | 'month'
+  totals: {
+    first: number
+    second: number
+    total: number
+    first_count: number
+    second_count: number
+    /** total minus returns (mode=sales); equals total for mode=income */
+    net: number
+  }
+  /** Returns of the period, only for mode=sales */
+  returns: { amount: number; count: number } | null
+  items: TSalesStatsItem[]
+}
