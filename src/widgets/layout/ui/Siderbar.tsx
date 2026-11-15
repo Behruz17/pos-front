@@ -65,8 +65,8 @@ const navigation: { to: string; label: string; icon: typeof Package; adminOnly?:
     icon: Package,
   },
   {
-    to: paths.salesStats(),
-    label: 'Статистика продаж',
+    to: paths.statistics(),
+    label: 'Статистика',
     icon: BarChart3,
     adminOnly: true,
   },

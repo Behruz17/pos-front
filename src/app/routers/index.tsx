@@ -23,7 +23,7 @@ import CustomerSalesPage from '@/pages/CustomerSalesPage'
 import MissingProductsPage from '@/pages/MissingProductsPage'
 import ExpensesPage from '@/pages/ExpensesPage'
 import ProductStatsPage from '@/pages/ProductStatsPage'
-import SalesStatsPage from '@/pages/SalesStatsPage'
+import StatisticsPage from '@/pages/StatisticsPage'
 
 export const router = createBrowserRouter([
   {
@@ -83,8 +83,8 @@ export const router = createBrowserRouter([
         element: <ProductStatsPage />,
       },
       {
-        path: paths.salesStats(),
-        element: <SalesStatsPage />,
+        path: paths.statistics(),
+        element: <StatisticsPage />,
       },
       {
         path: paths.stores(),
