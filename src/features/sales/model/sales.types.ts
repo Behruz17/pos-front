@@ -27,6 +27,8 @@ export interface TSale {
   type?: 'SALE' | 'PAYMENT' | 'RETURN'
   amount?: number
   transaction_id?: number
+  /** GET /sales: RETAIL — розница, CUSTOMER — продажа зарегистрированному клиенту */
+  channel?: 'RETAIL' | 'CUSTOMER'
 }
 
 export interface TCreateSale {

@@ -4,7 +4,10 @@ import type { TSale, TCreateSale, TRetailDebtor, TRetailDebtorPayment, TRetailDe
 
 const salesApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getSales: build.query<TSale[], { store_id?: number; day?: number; month?: number; year?: number } | void>({
+    getSales: build.query<
+      TSale[],
+      { store_id?: number; day?: number; month?: number; year?: number; include_customers?: boolean } | void
+    >({
       query: (params) => {
         const searchParams = new URLSearchParams();
         if (params && typeof params === 'object') {
@@ -12,6 +15,7 @@ const salesApi = baseApi.injectEndpoints({
           if (params.day) searchParams.append('day', params.day.toString());
           if (params.month) searchParams.append('month', params.month.toString());
           if (params.year) searchParams.append('year', params.year.toString());
+          if (params.include_customers) searchParams.append('include_customers', '1');
         }
         const queryString = searchParams.toString();
         return {

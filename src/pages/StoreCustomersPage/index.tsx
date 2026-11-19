@@ -58,6 +58,8 @@ export const StoreCustomersPage = () => {
   const [statsCustomer, setStatsCustomer] = useState<{ id: number; name: string } | null>(null)
   const [retailDebtorSearch, setRetailDebtorSearch] = useState('')
   const [retailDebtSubTab, setRetailDebtSubTab] = useState<'all' | 'overdue' | 'blacklist'>('all')
+  // Sales tab: all / retail only / registered customers only
+  const [salesChannel, setSalesChannel] = useState<'all' | 'RETAIL' | 'CUSTOMER'>('all')
 
   const [amount, setAmount] = useState('')
   const [comment, setComment] = useState('')
@@ -81,9 +83,10 @@ export const StoreCustomersPage = () => {
     day: selectedDay,
     month: selectedMonth,
     year: selectedYear,
+    include_customers: true,
   }
 
-  const { data: storeSales = [], isLoading: isSalesLoading, refetch: refetchSales } = useGetSalesQuery(salesQueryParams)
+  const { data: allStoreSales = [], isLoading: isSalesLoading, refetch: refetchSales } = useGetSalesQuery(salesQueryParams)
   const { data: retailDebtors = [], isLoading: isRetailDebtorsLoading } = useGetRetailDebtorsQuery({
     store_id: Number(storeId),
   })
@@ -154,6 +157,15 @@ export const StoreCustomersPage = () => {
     ? baseDebtors.filter((debtor) => debtor.customer_name.toLowerCase().includes(retailDebtorSearchValue))
     : baseDebtors
 
+  const storeSales = salesChannel === 'all' ? allStoreSales : allStoreSales.filter((t) => t.channel === salesChannel)
+  // Sales minus returns for one channel (used for the switch labels)
+  const channelSalesSum = (channel: 'RETAIL' | 'CUSTOMER') =>
+    allStoreSales
+      .filter((t) => t.channel === channel && (t.type === 'SALE' || t.type === 'RETURN'))
+      .reduce((total, t) => total + (t.type === 'RETURN' ? -1 : 1) * Number(t.amount || 0), 0)
+  const retailSalesSum = channelSalesSum('RETAIL')
+  const customerSalesSum = channelSalesSum('CUSTOMER')
+
   // Compute sales/returns totals and counts. Treat RETURN as a payment.
   const salesCount = storeSales.filter((t) => t.type === 'SALE').length
   const paymentsAndReturnsCount = storeSales.filter((t) => t.type === 'PAYMENT' || t.type === 'RETURN').length
@@ -178,6 +190,13 @@ export const StoreCustomersPage = () => {
   // Filter sales by store_id (already done server-side, but keeping for safety)
   // const storeSales = allSales.filter(sale => sale.store_id === Number(storeId))
 
+  const salesTitle =
+    salesChannel === 'RETAIL'
+      ? 'Продажи в розницу'
+      : salesChannel === 'CUSTOMER'
+        ? 'Продажи клиентам'
+        : 'Продажи магазина'
+
   // Build the export rows shared by Excel export, print and share
   const buildStoreSalesExportData = () => {
     // Same rows and order as the table on screen. These are operations (sale / payment / return),
@@ -188,6 +207,7 @@ export const StoreCustomersPage = () => {
       .map((t, index) => ({
         '#': (index + 1).toString(),
         Дата: new Date(t.created_at).toLocaleDateString('ru-RU'),
+        Кому: t.channel === 'CUSTOMER' ? 'Клиенту' : 'Розница',
         Клиент: t.customer_name || '—',
         Тип: t.type === 'SALE' ? 'Продажа' : t.type === 'RETURN' ? 'Возврат' : 'Оплата',
         Сумма: Number(t.amount || 0).toFixed(2),
@@ -204,6 +224,7 @@ export const StoreCustomersPage = () => {
     exportData.push({
       '#': 'ИТОГО',
       Дата: '',
+      Кому: '',
       Клиент: '',
       Тип: 'Продажи − возвраты',
       Сумма: totalSalesSum.toFixed(2),
@@ -245,7 +266,7 @@ export const StoreCustomersPage = () => {
       toast.error('Нет данных для печати')
       return
     }
-    printRows(`Продажи магазина — ${store.name}`, buildStoreSalesExportData())
+    printRows(`${salesTitle} — ${store.name}`, buildStoreSalesExportData())
   }
 
   const handleShareSales = async () => {
@@ -256,7 +277,7 @@ export const StoreCustomersPage = () => {
     setSharingSales(true)
     try {
       await shareRowsAsImage(
-        `Продажи магазина — ${store.name}`,
+        `${salesTitle} — ${store.name}`,
         buildStoreSalesExportData(),
         `sales_${store.name.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().split('T')[0]}`
       )
@@ -1439,11 +1460,41 @@ export const StoreCustomersPage = () => {
               </div>
             )}
 
+            {/* Retail / customers switch */}
+            <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Какие продажи показать">
+              {(
+                [
+                  { key: 'all', label: 'Все', sum: retailSalesSum + customerSalesSum },
+                  { key: 'RETAIL', label: 'Розница', sum: retailSalesSum },
+                  { key: 'CUSTOMER', label: 'Клиентам', sum: customerSalesSum },
+                ] as const
+              ).map((c) => (
+                <button
+                  key={c.key}
+                  role="tab"
+                  aria-selected={salesChannel === c.key}
+                  onClick={() => setSalesChannel(c.key)}
+                  className={`px-4 py-2 rounded-lg text-sm border transition-colors ${
+                    salesChannel === c.key
+                      ? 'bg-blue-600 border-blue-600 text-white'
+                      : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {c.label}
+                  <span className={`ml-2 font-semibold ${salesChannel === c.key ? 'text-white' : 'text-slate-900'}`}>
+                    {c.sum.toFixed(2)}
+                  </span>
+                </button>
+              ))}
+            </div>
+
             {/* Total Sales Summary */}
             <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
               <div className="flex justify-between items-center">
                 <div className="text-green-800">
-                  <span className="font-semibold">Итого продаж: </span>
+                  <span className="font-semibold">
+                    {salesChannel === 'RETAIL' ? 'Итого в розницу: ' : salesChannel === 'CUSTOMER' ? 'Итого клиентам: ' : 'Итого продаж: '}
+                  </span>
                   <span className="text-xl font-bold">{totalSalesSum.toFixed(2)}</span>
                   <div className="text-sm mt-1">
                     <span className="text-green-600">Оплачено: {paidSum.toFixed(2)}</span>
@@ -1462,7 +1513,7 @@ export const StoreCustomersPage = () => {
 
             {storeSales.length === 0 ? (
               <div className="text-center py-10 text-slate-500">
-                {selectedDay || selectedMonth || selectedYear
+                {selectedDay || selectedMonth || selectedYear || salesChannel !== 'all'
                   ? 'Нет продаж, соответствующих выбранным фильтрам'
                   : 'У этого магазина нет продаж'}
               </div>
@@ -1473,6 +1524,9 @@ export const StoreCustomersPage = () => {
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
                         Дата
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        Кому
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
                         Клиент
@@ -1503,7 +1557,7 @@ export const StoreCustomersPage = () => {
                       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
                       .map((transaction) => (
                         <tr
-                          key={transaction.transaction_id}
+                          key={`${transaction.channel}-${transaction.type}-${transaction.transaction_id}`}
                           className="hover:bg-slate-50 cursor-pointer"
                           onClick={() => {
                             // Try to find the sale ID in different possible fields
@@ -1519,6 +1573,13 @@ export const StoreCustomersPage = () => {
                               month: '2-digit',
                               year: 'numeric',
                             })}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm">
+                            {transaction.channel === 'CUSTOMER' ? (
+                              <span className="px-2 py-1 rounded-full text-xs bg-indigo-100 text-indigo-800">Клиенту</span>
+                            ) : (
+                              <span className="px-2 py-1 rounded-full text-xs bg-slate-100 text-slate-700">Розница</span>
+                            )}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap text-sm text-slate-900">
                             {transaction.customer_name || '—'}
