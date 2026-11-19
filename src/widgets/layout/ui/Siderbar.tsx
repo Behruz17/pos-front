@@ -70,6 +70,12 @@ const navigation: { to: string; label: string; icon: typeof Package; adminOnly?:
     icon: BarChart3,
     adminOnly: true,
   },
+  {
+    to: paths.salesStats(),
+    label: 'Статистика продаж',
+    icon: BarChart3,
+    adminOnly: true,
+  },
 ]
 
 const Sidebar = ({ sidebarOpen, toggleSidebar }: Props) => {

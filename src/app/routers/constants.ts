@@ -29,6 +29,7 @@ export const paths = {
   missingProducts: () => `/products/missing`,
   productStats: () => `/products/statistics`,
   statistics: () => `/statistics`,
+  salesStats: () => `/sales-statistics`,
   warehousesStock: () => `/warehouses/stock`,
   warehousesStockMove: () => `/warehouses/stock/move`,
   warehousesStockId: (id: string) => `/warehouses/stock/${id}`,
