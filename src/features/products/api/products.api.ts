@@ -53,10 +53,12 @@ export const productsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Products', 'ProductDetails'],
     }),
-    getMissingProducts: build.query<TMissingProduct[], void>({
-      query: () => ({
+    getMissingProducts: build.query<TMissingProduct[], { warehouse_id?: number } | void>({
+      query: (params) => ({
         url: '/products/missing',
         method: 'GET',
+        // No warehouse_id = all warehouses together
+        params: params && params.warehouse_id ? { warehouse_id: params.warehouse_id } : undefined,
       }),
       transformResponse: (response) => missingProductSchema.array().parse(response),
       providesTags: ['Products'],

@@ -4,6 +4,7 @@ import { paths } from '@/app/routers/constants';
 import { Printer, Share2, Loader2 } from 'lucide-react';
 import { useGetMissingProductsQuery } from '@/features/products/api/products.api';
 import { useGetSuppliersQuery } from '@/features/suppliers/api/suppliers.api';
+import { useGetWarehousesQuery } from '@/features/warehouses/api/warehouses.api';
 import { Loading } from '@/shared/ui/Loading';
 import { ProductImage } from '@/shared/ui/ProductImageю';
 import * as XLSX from 'xlsx';
@@ -21,8 +22,12 @@ interface MissingProduct {
 }
 
 const MissingProductsPage = () => {
-  const { data: products = [], isLoading, isError, error } = useGetMissingProductsQuery();
+  const [warehouseId, setWarehouseId] = useState<number | undefined>(undefined);
+  const { data: products = [], isLoading, isFetching, isError, error } = useGetMissingProductsQuery({ warehouse_id: warehouseId });
   const { data: suppliers = [] } = useGetSuppliersQuery();
+  const { data: warehouses = [] } = useGetWarehousesQuery();
+  const warehouseName = warehouseId ? warehouses.find((w) => w.id === warehouseId)?.name : undefined;
+  const docTitle = warehouseName ? `Недостающие товары — ${warehouseName}` : 'Недостающие товары';
   const [search, setSearch] = useState('');
   const [selectedSupplier, setSelectedSupplier] = useState<number | null | 'none'>(null);
   const [sharing, setSharing] = useState(false);
@@ -110,14 +115,14 @@ const MissingProductsPage = () => {
   };
 
   const printMissingProducts = () => {
-    printRows('Недостающие товары', buildMissingProductsExportData());
+    printRows(docTitle, buildMissingProductsExportData());
   };
 
   const shareMissingProducts = async () => {
     setSharing(true);
     try {
       const date = new Date().toLocaleDateString('ru-RU').replace(/\./g, '-');
-      await shareRowsAsImage('Недостающие товары', buildMissingProductsExportData(), `недостающие-товары-${date}`);
+      await shareRowsAsImage(docTitle, buildMissingProductsExportData(), `недостающие-товары-${date}`);
     } finally {
       setSharing(false);
     }
@@ -145,7 +150,10 @@ const MissingProductsPage = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-slate-800">Недостающие товары</h2>
-          <p className="text-sm text-slate-500">Товары с количеством ниже порога уведомления</p>
+          <p className="text-sm text-slate-500">
+            Товары с количеством ниже порога уведомления
+            {warehouseName ? ` — склад «${warehouseName}»` : ' — по всем складам'}
+          </p>
           <Link to={paths.purchaseForecast()} className="text-sm text-blue-600 hover:underline">
             Прогноз по продажам прошлого года →
           </Link>
@@ -222,6 +230,18 @@ const MissingProductsPage = () => {
             />
           </div>
 
+          <select
+            value={warehouseId ?? ''}
+            onChange={(e) => setWarehouseId(e.target.value ? Number(e.target.value) : undefined)}
+            className="w-full sm:w-44 px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500"
+            title="Склад"
+          >
+            <option value="">Все склады</option>
+            {warehouses.map((w) => (
+              <option key={w.id} value={w.id}>{w.name}</option>
+            ))}
+          </select>
+
           <div className="relative w-full sm:w-48">
             <svg
               className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -272,7 +292,7 @@ const MissingProductsPage = () => {
         </div>
       </div>
 
-      <div className="grid gap-4 md:hidden">
+      <div className={`grid gap-4 md:hidden ${isFetching ? 'opacity-60' : ''}`}>
         {filteredProducts.map((product: MissingProduct) => (
           <div
             key={product.id}
@@ -331,7 +351,7 @@ const MissingProductsPage = () => {
         ))}
       </div>
 
-      <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+      <div className={`hidden md:block border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm ${isFetching ? 'opacity-60' : ''}`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px]">
             <thead>
