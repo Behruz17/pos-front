@@ -1,0 +1,283 @@
+import { useState, useMemo } from 'react';
+import { Printer, Share2, Loader2, Search, Download } from 'lucide-react';
+import { useGetProductForecastQuery } from '@/features/products/api/products.api';
+import { useGetSuppliersQuery } from '@/features/suppliers/api/suppliers.api';
+import { useGetWarehousesQuery } from '@/features/warehouses/api/warehouses.api';
+import { Loading } from '@/shared/ui/Loading';
+import { ProductImage } from '@/shared/ui/ProductImageю';
+import * as XLSX from 'xlsx';
+import { printRows, shareRowsAsImage } from '@/shared/utils/documentActions';
+
+const MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+
+const currentMonth = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+};
+
+// "2025-12-01" -> "дек 2025"
+const monthLabel = (iso: string) => {
+  const [y, m] = iso.split('-').map(Number);
+  return `${MONTHS_RU[m - 1]} ${y}`;
+};
+
+const fmtDate = (iso: string) => iso.split('-').reverse().join('.');
+
+const fmtQty = (n: number) => Number(n.toFixed(3)).toLocaleString('ru-RU');
+
+const PurchaseForecastPage = () => {
+  const [startMonth, setStartMonth] = useState(currentMonth());
+  const [months, setMonths] = useState<1 | 2 | 3>(3);
+  const [warehouseId, setWarehouseId] = useState<number | undefined>(undefined);
+  const [search, setSearch] = useState('');
+  const [selectedSupplier, setSelectedSupplier] = useState<number | null | 'none'>(null);
+  const [sharing, setSharing] = useState(false);
+
+  const { data, isLoading, isFetching, isError } = useGetProductForecastQuery(
+    { start_month: startMonth, months, warehouse_id: warehouseId },
+    { skip: !/^\d{4}-\d{2}$/.test(startMonth) },
+  );
+  const { data: suppliers = [] } = useGetSuppliersQuery();
+  const { data: warehouses = [] } = useGetWarehousesQuery();
+
+  const products = useMemo(() => data?.items ?? [], [data]);
+  const period = data?.period;
+
+  const supplierMap = useMemo(() => new Map(suppliers.map((s) => [s.id, s.name])), [suppliers]);
+  const supplierName = (id: number | null) => (id ? supplierMap.get(id) || 'Неизвестный поставщик' : '—');
+
+  const suppliersInList = useMemo(() => {
+    const ids = new Set(products.map((p) => p.last_supplier_id).filter((id): id is number => id !== null));
+    return suppliers.filter((s) => ids.has(s.id)).sort((a, b) => a.name.localeCompare(b.name));
+  }, [products, suppliers]);
+
+  const filteredProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return products.filter((p) => {
+      if (q && !(
+        p.name.toLowerCase().includes(q) ||
+        (p.product_code || '').toLowerCase().includes(q) ||
+        (p.manufacturer || '').toLowerCase().includes(q)
+      )) return false;
+      if (selectedSupplier === 'none') return p.last_supplier_id === null;
+      if (selectedSupplier !== null) return p.last_supplier_id === selectedSupplier;
+      return true;
+    });
+  }, [products, search, selectedSupplier]);
+
+  const totalShortage = useMemo(
+    () => filteredProducts.reduce((sum, p) => sum + p.shortage, 0),
+    [filteredProducts],
+  );
+
+  const periodText = period ? `${fmtDate(period.from)} – ${fmtDate(period.to)}` : '';
+  const title = period
+    ? `Прогноз закупки (продажи ${monthLabel(period.from)} – ${monthLabel(period.to)})`
+    : 'Прогноз закупки';
+
+  const buildExportData = () => filteredProducts.map((p) => ({
+    'Наименование товара': p.name,
+    'Артикул': p.product_code || '—',
+    'Производитель': p.manufacturer || '—',
+    'Продано в прошлом году': p.sold_last_year,
+    'Текущий остаток': p.total_stock,
+    'Не хватает': p.shortage,
+    'Поставщик': supplierName(p.last_supplier_id),
+  }));
+
+  const fileBase = () => `прогноз-закупки-${startMonth}-${months}м`;
+
+  const exportToExcel = () => {
+    const rows = buildExportData();
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = Object.keys(rows[0] || {}).map(() => ({ wch: 20 }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Прогноз закупки');
+    XLSX.writeFile(wb, `${fileBase()}.xlsx`);
+  };
+
+  const share = async () => {
+    setSharing(true);
+    try {
+      await shareRowsAsImage(title, buildExportData(), fileBase());
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const btn =
+    'flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors';
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <h2 className="text-lg sm:text-xl font-semibold text-slate-800">Прогноз закупки</h2>
+          <p className="text-sm text-slate-500">
+            Сколько товара продали за те же месяцы прошлого года (за вычетом возвратов) и сколько не хватает на складе сейчас
+          </p>
+          {period && (
+            <div className="mt-1 text-sm text-slate-600">
+              Продажи за: <span className="font-medium">{periodText}</span>
+            </div>
+          )}
+          <div className="mt-1 text-sm font-medium text-blue-600">
+            Всего: {filteredProducts.length} товаров · не хватает {fmtQty(totalShortage)} шт
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button onClick={exportToExcel} disabled={filteredProducts.length === 0}
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors">
+            <Download size={16} /> Экспорт
+          </button>
+          <button onClick={() => printRows(title, buildExportData())} disabled={filteredProducts.length === 0} className={btn}>
+            <Printer size={16} /> Печать
+          </button>
+          <button onClick={share} disabled={sharing || filteredProducts.length === 0} className={btn}>
+            {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
+            {sharing ? 'Отправка...' : 'Отправить'}
+          </button>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 bg-white border border-slate-200 rounded-xl p-4">
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          С какого месяца
+          <input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)}
+            className="px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500" />
+        </label>
+
+        <div className="flex flex-col gap-1 text-xs text-slate-500">
+          Сколько месяцев
+          <div className="flex rounded-xl border border-slate-300 overflow-hidden">
+            {([1, 2, 3] as const).map((n) => (
+              <button key={n} type="button" onClick={() => setMonths(n)}
+                className={`flex-1 py-2.5 text-sm font-medium transition-colors ${
+                  months === n ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
+                }`}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          Склад
+          <select value={warehouseId ?? ''} onChange={(e) => setWarehouseId(e.target.value ? Number(e.target.value) : undefined)}
+            className="px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-blue-500">
+            <option value="">Все склады</option>
+            {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          Поставщик
+          <select
+            value={selectedSupplier === null ? '' : selectedSupplier}
+            onChange={(e) => {
+              const v = e.target.value;
+              setSelectedSupplier(v === '' ? null : v === 'none' ? 'none' : Number(v));
+            }}
+            className="px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-blue-500">
+            <option value="">Все поставщики</option>
+            <option value="none">Без поставщика</option>
+            {suppliersInList.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1 text-xs text-slate-500">
+          Поиск
+          <div className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Товар, артикул…"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </label>
+      </div>
+
+      {isLoading ? (
+        <Loading text="прогноза" />
+      ) : isError ? (
+        <div className="text-center py-10 text-red-500 font-medium">Ошибка загрузки прогноза</div>
+      ) : (
+        <div className={isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+          {/* Mobile cards */}
+          <div className="grid gap-3 md:hidden">
+            {filteredProducts.map((p) => (
+              <div key={p.id} className="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm flex gap-4">
+                <ProductImage src={p.image || ''} alt={p.name} size={64} />
+                <div className="flex-1 min-w-0 space-y-1 text-sm">
+                  <div className="font-semibold text-slate-800 truncate">{p.name}</div>
+                  <div className="text-xs text-slate-500">
+                    <span className="font-mono">{p.product_code || '—'}</span> · {p.manufacturer || '—'}
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+                    <span><span className="text-slate-500">Продано:</span> <b className="text-slate-700">{fmtQty(p.sold_last_year)}</b></span>
+                    <span><span className="text-slate-500">Остаток:</span> <b className="text-slate-700">{fmtQty(p.total_stock)}</b></span>
+                    <span><span className="text-slate-500">Не хватает:</span> <b className="text-red-600">{fmtQty(p.shortage)}</b></span>
+                  </div>
+                  <div className="text-xs text-slate-500">Поставщик: {supplierName(p.last_supplier_id)}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1000px]">
+                <thead>
+                  <tr className="bg-gradient-to-r from-slate-50 to-slate-100/50 border-b border-slate-200 text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left">Товар</th>
+                    <th className="px-6 py-4 text-left">Артикул</th>
+                    <th className="px-6 py-4 text-left">Производитель</th>
+                    <th className="px-6 py-4 text-right">Продано (прошлый год)</th>
+                    <th className="px-6 py-4 text-right">Остаток</th>
+                    <th className="px-6 py-4 text-right">Не хватает</th>
+                    <th className="px-6 py-4 text-left">Поставщик</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredProducts.map((p) => (
+                    <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-4">
+                          <ProductImage src={p.image || ''} alt={p.name} size={40} />
+                          <div className="font-medium text-slate-800 truncate max-w-[220px]">{p.name}</div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-sm font-mono">{p.product_code || '—'}</td>
+                      <td className="px-6 py-4 text-sm text-slate-600">{p.manufacturer || '—'}</td>
+                      <td className="px-6 py-4 text-right font-medium text-slate-700">{fmtQty(p.sold_last_year)}</td>
+                      <td className="px-6 py-4 text-right font-medium text-slate-700">{fmtQty(p.total_stock)}</td>
+                      <td className="px-6 py-4 text-right">
+                        <span className="font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-md">{fmtQty(p.shortage)}</span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="font-medium text-slate-600 bg-slate-50 px-2 py-1 rounded-md">{supplierName(p.last_supplier_id)}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {filteredProducts.length === 0 && (
+            <div className="py-16 text-center bg-white border border-slate-200 rounded-xl md:border-t-0 md:rounded-t-none">
+              <div className="text-slate-500">Ничего не нужно докупать</div>
+              <div className="text-sm text-slate-400 mt-1">
+                {products.length === 0
+                  ? `За ${periodText || 'этот период'} прошлого года нет продаж, которые превышают текущий остаток`
+                  : 'По выбранным фильтрам товаров нет'}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default PurchaseForecastPage;

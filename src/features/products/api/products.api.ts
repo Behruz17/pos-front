@@ -6,6 +6,8 @@ import type {
   TMissingProduct,
   TProductStatsParams,
   TProductStatsResponse,
+  TForecastParams,
+  TForecastResponse,
 } from '../model/products.types'
 import { productDtoSchema, missingProductSchema } from '../model/products.schemas'
 import type { TDefaultResponse } from '@/shared/types'
@@ -59,6 +61,14 @@ export const productsApi = baseApi.injectEndpoints({
       transformResponse: (response) => missingProductSchema.array().parse(response),
       providesTags: ['Products'],
     }),
+    getProductForecast: build.query<TForecastResponse, TForecastParams>({
+      query: (params) => ({
+        url: '/products/forecast',
+        method: 'GET',
+        params: Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')),
+      }),
+      providesTags: ['Products'],
+    }),
     getProductStatistics: build.query<TProductStatsResponse, TProductStatsParams>({
       query: (params) => ({
         url: '/products/statistics',
@@ -78,5 +88,6 @@ export const {
   usePutProductMutation,
   usePatchProductCurrencyMutation,
   useGetMissingProductsQuery,
+  useGetProductForecastQuery,
   useGetProductStatisticsQuery,
 } = productsApi

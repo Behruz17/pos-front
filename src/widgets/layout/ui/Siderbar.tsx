@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router'
-import { LogOut, Package, Warehouse, X, Users, BarChart3 } from 'lucide-react'
+import { LogOut, Package, Warehouse, X, Users, BarChart3, TrendingUp } from 'lucide-react'
 import { useAuth } from '@/features/auth/hooks/auth.hooks'
 import { paths } from '@/app/routers/constants'
 import { useLogoutMutation } from '@/features/auth/api/auth.api'
@@ -63,6 +63,11 @@ const navigation: { to: string; label: string; icon: typeof Package; adminOnly?:
     to: paths.missingProducts(),
     label: 'Недостающие товары',
     icon: Package,
+  },
+  {
+    to: paths.purchaseForecast(),
+    label: 'Прогноз закупки',
+    icon: TrendingUp,
   },
   {
     to: paths.statistics(),

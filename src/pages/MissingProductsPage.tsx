@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import { Link } from 'react-router';
+import { paths } from '@/app/routers/constants';
 import { Printer, Share2, Loader2 } from 'lucide-react';
 import { useGetMissingProductsQuery } from '@/features/products/api/products.api';
 import { useGetSuppliersQuery } from '@/features/suppliers/api/suppliers.api';
@@ -144,6 +146,9 @@ const MissingProductsPage = () => {
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-slate-800">Недостающие товары</h2>
           <p className="text-sm text-slate-500">Товары с количеством ниже порога уведомления</p>
+          <Link to={paths.purchaseForecast()} className="text-sm text-blue-600 hover:underline">
+            Прогноз по продажам прошлого года →
+          </Link>
           <div className="mt-1 text-sm font-medium text-blue-600">
             Всего: {filteredProducts.length} товаров
           </div>

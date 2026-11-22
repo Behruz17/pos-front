@@ -39,6 +39,29 @@ export type TMissingProduct = {
   last_supplier_id: number | null
 }
 
+export type TForecastParams = {
+  start_month: string // YYYY-MM
+  months: 1 | 2 | 3
+  warehouse_id?: number
+}
+
+export type TForecastItem = {
+  id: number
+  name: string
+  manufacturer: string | null
+  product_code: string | null
+  image: string | null
+  sold_last_year: number
+  total_stock: number
+  shortage: number
+  last_supplier_id: number | null
+}
+
+export type TForecastResponse = {
+  period: { from: string; to: string }
+  items: TForecastItem[]
+}
+
 export type TProductStatsItem = {
   product_id: number
   name: string
