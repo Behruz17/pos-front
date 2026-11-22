@@ -57,9 +57,25 @@ export type TForecastItem = {
   last_supplier_id: number | null
 }
 
+export type TForecastResellerItem = {
+  id: number
+  name: string
+  manufacturer: string | null
+  product_code: string | null
+  image: string | null
+  taken_qty: number
+  total_stock: number
+  shortage: number
+  resellers: { id: number; name: string; quantity: number }[]
+}
+
 export type TForecastResponse = {
   period: { from: string; to: string }
   items: TForecastItem[]
+  // Taken from resellers in the same period last year, now short
+  from_resellers: TForecastResellerItem[]
+  // First reseller receipt in the system (null if none)
+  reseller_data_from: string | null
 }
 
 export type TProductStatsItem = {

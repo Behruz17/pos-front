@@ -21,16 +21,34 @@ const monthLabel = (iso: string) => {
   return `${MONTHS_RU[m - 1]} ${y}`;
 };
 
-const fmtDate = (iso: string) => iso.split('-').reverse().join('.');
+const fmtDate = (iso: string) => iso.slice(0, 10).split('-').reverse().join('.');
 
 const fmtQty = (n: number) => Number(n.toFixed(3)).toLocaleString('ru-RU');
 
+type Mode = 'sales' | 'resellers';
+
+// One shape for both modes so filters, export and the table share code
+type Row = {
+  id: number;
+  name: string;
+  manufacturer: string | null;
+  product_code: string | null;
+  image: string | null;
+  qty: number; // sold last year, or taken from resellers last year
+  total_stock: number;
+  shortage: number;
+  source: string; // supplier name, or reseller names
+  sourceIds: number[];
+};
+
 const PurchaseForecastPage = () => {
+  const [mode, setMode] = useState<Mode>('sales');
   const [startMonth, setStartMonth] = useState(currentMonth());
   const [months, setMonths] = useState<1 | 2 | 3>(3);
   const [warehouseId, setWarehouseId] = useState<number | undefined>(undefined);
   const [search, setSearch] = useState('');
-  const [selectedSupplier, setSelectedSupplier] = useState<number | null | 'none'>(null);
+  // Supplier (sales mode) or reseller (resellers mode); 'none' = without one
+  const [source, setSource] = useState<number | null | 'none'>(null);
   const [sharing, setSharing] = useState(false);
 
   const { data, isLoading, isFetching, isError } = useGetProductForecastQuery(
@@ -40,57 +58,98 @@ const PurchaseForecastPage = () => {
   const { data: suppliers = [] } = useGetSuppliersQuery();
   const { data: warehouses = [] } = useGetWarehousesQuery();
 
-  const products = useMemo(() => data?.items ?? [], [data]);
   const period = data?.period;
-
   const supplierMap = useMemo(() => new Map(suppliers.map((s) => [s.id, s.name])), [suppliers]);
-  const supplierName = (id: number | null) => (id ? supplierMap.get(id) || 'Неизвестный поставщик' : '—');
 
-  const suppliersInList = useMemo(() => {
-    const ids = new Set(products.map((p) => p.last_supplier_id).filter((id): id is number => id !== null));
-    return suppliers.filter((s) => ids.has(s.id)).sort((a, b) => a.name.localeCompare(b.name));
-  }, [products, suppliers]);
+  const rows: Row[] = useMemo(() => {
+    if (!data) return [];
+    if (mode === 'sales') {
+      return data.items.map((p) => ({
+        id: p.id,
+        name: p.name,
+        manufacturer: p.manufacturer,
+        product_code: p.product_code,
+        image: p.image,
+        qty: p.sold_last_year,
+        total_stock: p.total_stock,
+        shortage: p.shortage,
+        source: p.last_supplier_id ? supplierMap.get(p.last_supplier_id) || 'Неизвестный поставщик' : '—',
+        sourceIds: p.last_supplier_id ? [p.last_supplier_id] : [],
+      }));
+    }
+    return data.from_resellers.map((p) => ({
+      id: p.id,
+      name: p.name,
+      manufacturer: p.manufacturer,
+      product_code: p.product_code,
+      image: p.image,
+      qty: p.taken_qty,
+      total_stock: p.total_stock,
+      shortage: p.shortage,
+      source: p.resellers.map((r) => (p.resellers.length > 1 ? `${r.name} (${fmtQty(r.quantity)})` : r.name)).join(', '),
+      sourceIds: p.resellers.map((r) => r.id),
+    }));
+  }, [data, mode, supplierMap]);
 
-  const filteredProducts = useMemo(() => {
+  // Options for the supplier / reseller filter: only those present in the list
+  const sourceOptions = useMemo(() => {
+    const names = new Map<number, string>();
+    if (mode === 'sales') {
+      rows.forEach((r) => r.sourceIds.forEach((id) => names.set(id, supplierMap.get(id) || 'Неизвестный поставщик')));
+    } else {
+      data?.from_resellers.forEach((p) => p.resellers.forEach((r) => names.set(r.id, r.name)));
+    }
+    return [...names].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [rows, mode, data, supplierMap]);
+
+  const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return products.filter((p) => {
+    return rows.filter((p) => {
       if (q && !(
         p.name.toLowerCase().includes(q) ||
         (p.product_code || '').toLowerCase().includes(q) ||
         (p.manufacturer || '').toLowerCase().includes(q)
       )) return false;
-      if (selectedSupplier === 'none') return p.last_supplier_id === null;
-      if (selectedSupplier !== null) return p.last_supplier_id === selectedSupplier;
+      if (source === 'none') return p.sourceIds.length === 0;
+      if (source !== null) return p.sourceIds.includes(source);
       return true;
     });
-  }, [products, search, selectedSupplier]);
+  }, [rows, search, source]);
 
-  const totalShortage = useMemo(
-    () => filteredProducts.reduce((sum, p) => sum + p.shortage, 0),
-    [filteredProducts],
-  );
+  const totalShortage = useMemo(() => filteredRows.reduce((sum, p) => sum + p.shortage, 0), [filteredRows]);
 
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setSource(null); // supplier and reseller ids are different things
+  };
+
+  const qtyLabel = mode === 'sales' ? 'Продано в прошлом году' : 'Взяли у ресселеров';
+  const sourceLabel = mode === 'sales' ? 'Поставщик' : 'Ресселер';
   const periodText = period ? `${fmtDate(period.from)} – ${fmtDate(period.to)}` : '';
   const title = period
-    ? `Прогноз закупки (продажи ${monthLabel(period.from)} – ${monthLabel(period.to)})`
+    ? `Прогноз закупки — ${mode === 'sales' ? 'по продажам' : 'взяли у ресселеров'} (${monthLabel(period.from)} – ${monthLabel(period.to)})`
     : 'Прогноз закупки';
 
-  const buildExportData = () => filteredProducts.map((p) => ({
+  // Reseller data starts later than sales data: warn when the period is before it
+  const noResellerData =
+    mode === 'resellers' && !!period && (!data?.reseller_data_from || period.to < data.reseller_data_from.slice(0, 10));
+
+  const buildExportData = () => filteredRows.map((p) => ({
     'Наименование товара': p.name,
     'Артикул': p.product_code || '—',
     'Производитель': p.manufacturer || '—',
-    'Продано в прошлом году': p.sold_last_year,
+    [qtyLabel]: p.qty,
     'Текущий остаток': p.total_stock,
     'Не хватает': p.shortage,
-    'Поставщик': supplierName(p.last_supplier_id),
+    [sourceLabel]: p.source || '—',
   }));
 
-  const fileBase = () => `прогноз-закупки-${startMonth}-${months}м`;
+  const fileBase = () => `прогноз-закупки-${mode === 'sales' ? 'продажи' : 'ресселеры'}-${startMonth}-${months}м`;
 
   const exportToExcel = () => {
-    const rows = buildExportData();
-    const ws = XLSX.utils.json_to_sheet(rows);
-    ws['!cols'] = Object.keys(rows[0] || {}).map(() => ({ wch: 20 }));
+    const exportRows = buildExportData();
+    const ws = XLSX.utils.json_to_sheet(exportRows);
+    ws['!cols'] = Object.keys(exportRows[0] || {}).map(() => ({ wch: 20 }));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Прогноз закупки');
     XLSX.writeFile(wb, `${fileBase()}.xlsx`);
@@ -114,31 +173,45 @@ const PurchaseForecastPage = () => {
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-slate-800">Прогноз закупки</h2>
           <p className="text-sm text-slate-500">
-            Сколько товара продали за те же месяцы прошлого года (за вычетом возвратов) и сколько не хватает на складе сейчас
+            {mode === 'sales'
+              ? 'Сколько товара продали за те же месяцы прошлого года (за вычетом возвратов) и сколько не хватает на складе сейчас'
+              : 'Сколько товара взяли у ресселеров за те же месяцы прошлого года и сколько не хватает на складе сейчас'}
           </p>
           {period && (
             <div className="mt-1 text-sm text-slate-600">
-              Продажи за: <span className="font-medium">{periodText}</span>
+              {mode === 'sales' ? 'Продажи за' : 'Приходы от ресселеров за'}: <span className="font-medium">{periodText}</span>
             </div>
           )}
           <div className="mt-1 text-sm font-medium text-blue-600">
-            Всего: {filteredProducts.length} товаров · не хватает {fmtQty(totalShortage)} шт
+            Всего: {filteredRows.length} товаров · не хватает {fmtQty(totalShortage)} шт
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <button onClick={exportToExcel} disabled={filteredProducts.length === 0}
+          <button onClick={exportToExcel} disabled={filteredRows.length === 0}
             className="flex items-center justify-center gap-2 px-4 py-2.5 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors">
             <Download size={16} /> Экспорт
           </button>
-          <button onClick={() => printRows(title, buildExportData())} disabled={filteredProducts.length === 0} className={btn}>
+          <button onClick={() => printRows(title, buildExportData())} disabled={filteredRows.length === 0} className={btn}>
             <Printer size={16} /> Печать
           </button>
-          <button onClick={share} disabled={sharing || filteredProducts.length === 0} className={btn}>
+          <button onClick={share} disabled={sharing || filteredRows.length === 0} className={btn}>
             {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
             {sharing ? 'Отправка...' : 'Отправить'}
           </button>
         </div>
+      </div>
+
+      {/* Mode toggle */}
+      <div className="inline-flex rounded-xl border border-slate-300 overflow-hidden">
+        {([['sales', 'По продажам'], ['resellers', 'Взяли у ресселеров']] as const).map(([m, label]) => (
+          <button key={m} type="button" onClick={() => switchMode(m)}
+            className={`px-4 py-2.5 text-sm font-medium transition-colors ${
+              mode === m ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-50'
+            }`}>
+            {label}
+          </button>
+        ))}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 bg-white border border-slate-200 rounded-xl p-4">
@@ -172,17 +245,17 @@ const PurchaseForecastPage = () => {
         </label>
 
         <label className="flex flex-col gap-1 text-xs text-slate-500">
-          Поставщик
+          {sourceLabel}
           <select
-            value={selectedSupplier === null ? '' : selectedSupplier}
+            value={source === null ? '' : source}
             onChange={(e) => {
               const v = e.target.value;
-              setSelectedSupplier(v === '' ? null : v === 'none' ? 'none' : Number(v));
+              setSource(v === '' ? null : v === 'none' ? 'none' : Number(v));
             }}
             className="px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-blue-500">
-            <option value="">Все поставщики</option>
-            <option value="none">Без поставщика</option>
-            {suppliersInList.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value="">{mode === 'sales' ? 'Все поставщики' : 'Все ресселеры'}</option>
+            {mode === 'sales' && <option value="none">Без поставщика</option>}
+            {sourceOptions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </label>
 
@@ -196,6 +269,14 @@ const PurchaseForecastPage = () => {
         </label>
       </div>
 
+      {noResellerData && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Данные о приходах от ресселеров есть только
+          {data?.reseller_data_from ? ` с ${fmtDate(data.reseller_data_from)}` : ' с момента первой операции'}.
+          За выбранный период прошлого года их нет — выберите более поздний месяц.
+        </div>
+      )}
+
       {isLoading ? (
         <Loading text="прогноза" />
       ) : isError ? (
@@ -204,7 +285,7 @@ const PurchaseForecastPage = () => {
         <div className={isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
           {/* Mobile cards */}
           <div className="grid gap-3 md:hidden">
-            {filteredProducts.map((p) => (
+            {filteredRows.map((p) => (
               <div key={p.id} className="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm flex gap-4">
                 <ProductImage src={p.image || ''} alt={p.name} size={64} />
                 <div className="flex-1 min-w-0 space-y-1 text-sm">
@@ -213,11 +294,11 @@ const PurchaseForecastPage = () => {
                     <span className="font-mono">{p.product_code || '—'}</span> · {p.manufacturer || '—'}
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
-                    <span><span className="text-slate-500">Продано:</span> <b className="text-slate-700">{fmtQty(p.sold_last_year)}</b></span>
+                    <span><span className="text-slate-500">{mode === 'sales' ? 'Продано' : 'Взяли'}:</span> <b className="text-slate-700">{fmtQty(p.qty)}</b></span>
                     <span><span className="text-slate-500">Остаток:</span> <b className="text-slate-700">{fmtQty(p.total_stock)}</b></span>
                     <span><span className="text-slate-500">Не хватает:</span> <b className="text-red-600">{fmtQty(p.shortage)}</b></span>
                   </div>
-                  <div className="text-xs text-slate-500">Поставщик: {supplierName(p.last_supplier_id)}</div>
+                  <div className="text-xs text-slate-500">{sourceLabel}: {p.source || '—'}</div>
                 </div>
               </div>
             ))}
@@ -232,14 +313,14 @@ const PurchaseForecastPage = () => {
                     <th className="px-6 py-4 text-left">Товар</th>
                     <th className="px-6 py-4 text-left">Артикул</th>
                     <th className="px-6 py-4 text-left">Производитель</th>
-                    <th className="px-6 py-4 text-right">Продано (прошлый год)</th>
+                    <th className="px-6 py-4 text-right">{mode === 'sales' ? 'Продано (прошлый год)' : 'Взяли (прошлый год)'}</th>
                     <th className="px-6 py-4 text-right">Остаток</th>
                     <th className="px-6 py-4 text-right">Не хватает</th>
-                    <th className="px-6 py-4 text-left">Поставщик</th>
+                    <th className="px-6 py-4 text-left">{sourceLabel}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredProducts.map((p) => (
+                  {filteredRows.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-4">
@@ -249,13 +330,13 @@ const PurchaseForecastPage = () => {
                       </td>
                       <td className="px-6 py-4 text-sm font-mono">{p.product_code || '—'}</td>
                       <td className="px-6 py-4 text-sm text-slate-600">{p.manufacturer || '—'}</td>
-                      <td className="px-6 py-4 text-right font-medium text-slate-700">{fmtQty(p.sold_last_year)}</td>
+                      <td className="px-6 py-4 text-right font-medium text-slate-700">{fmtQty(p.qty)}</td>
                       <td className="px-6 py-4 text-right font-medium text-slate-700">{fmtQty(p.total_stock)}</td>
                       <td className="px-6 py-4 text-right">
                         <span className="font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-md">{fmtQty(p.shortage)}</span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="font-medium text-slate-600 bg-slate-50 px-2 py-1 rounded-md">{supplierName(p.last_supplier_id)}</span>
+                        <span className="font-medium text-slate-600 bg-slate-50 px-2 py-1 rounded-md">{p.source || '—'}</span>
                       </td>
                     </tr>
                   ))}
@@ -264,13 +345,15 @@ const PurchaseForecastPage = () => {
             </div>
           </div>
 
-          {filteredProducts.length === 0 && (
+          {filteredRows.length === 0 && (
             <div className="py-16 text-center bg-white border border-slate-200 rounded-xl md:border-t-0 md:rounded-t-none">
               <div className="text-slate-500">Ничего не нужно докупать</div>
               <div className="text-sm text-slate-400 mt-1">
-                {products.length === 0
-                  ? `За ${periodText || 'этот период'} прошлого года нет продаж, которые превышают текущий остаток`
-                  : 'По выбранным фильтрам товаров нет'}
+                {rows.length > 0
+                  ? 'По выбранным фильтрам товаров нет'
+                  : mode === 'sales'
+                    ? `За ${periodText || 'этот период'} прошлого года нет продаж, которые превышают текущий остаток`
+                    : `За ${periodText || 'этот период'} прошлого года нет приходов от ресселеров, которые превышают текущий остаток`}
               </div>
             </div>
           )}
