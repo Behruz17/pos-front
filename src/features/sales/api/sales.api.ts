@@ -1,6 +1,6 @@
 import { baseApi } from '@/shared/request/baseApi'
 import type { TDefaultResponse } from '@/shared/types'
-import type { TSale, TCreateSale, TRetailDebtor, TRetailDebtorPayment, TRetailDebtorOperation, TRetailDebtorDetail, TCreateSaleDraft, TSaleDraftResponse, TSaleDraftQueryResult, TAddToBlacklistDirect, TSalesStatistics, TSalesStatsParams } from '../model/sales.types'
+import type { TSale, TCreateSale, TRetailDebtor, TRetailDebtorPayment, TRetailDebtorOperation, TRetailDebtorDetail, TCreateSaleDraft, TSaleDraftResponse, TSaleDraftQueryResult, TAddToBlacklistDirect, TRetailDebtHistory, TSalesStatistics, TSalesStatsParams } from '../model/sales.types'
 
 const salesApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -60,6 +60,14 @@ const salesApi = baseApi.injectEndpoints({
           method: 'GET',
         };
       },
+      providesTags: ['RetailDebtors'],
+    }),
+    getRetailDebtHistory: build.query<TRetailDebtHistory, { store_id: number; from?: string; to?: string }>({
+      query: (params) => ({
+        url: '/retail-debtors/history',
+        method: 'GET',
+        params: Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')),
+      }),
       providesTags: ['RetailDebtors'],
     }),
     createRetailDebtorPayment: build.mutation<TRetailDebtorPayment, { id: number; amount: number; description?: string }>({
@@ -142,4 +150,4 @@ const salesApi = baseApi.injectEndpoints({
   }),
 })
 
-export const { useCreateSaleMutation, useGetSalesQuery, useGetSaleByIdQuery, useGetSalesStatisticsQuery, useGetRetailDebtorsQuery, useCreateRetailDebtorPaymentMutation, useGetRetailDebtorOperationsQuery, useGetRetailDebtorDetailQuery, useToggleRetailDebtorBlacklistMutation, useUpdateRetailDebtorDeadlineMutation, useAddToBlacklistDirectMutation, useGetSaleDraftsQuery, useCreateSaleDraftMutation, useDeleteSaleDraftMutation } = salesApi
+export const { useCreateSaleMutation, useGetSalesQuery, useGetSaleByIdQuery, useGetSalesStatisticsQuery, useGetRetailDebtorsQuery, useGetRetailDebtHistoryQuery, useCreateRetailDebtorPaymentMutation, useGetRetailDebtorOperationsQuery, useGetRetailDebtorDetailQuery, useToggleRetailDebtorBlacklistMutation, useUpdateRetailDebtorDeadlineMutation, useAddToBlacklistDirectMutation, useGetSaleDraftsQuery, useCreateSaleDraftMutation, useDeleteSaleDraftMutation } = salesApi

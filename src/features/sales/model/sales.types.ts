@@ -109,6 +109,35 @@ export interface TRetailDebtorDetail extends TRetailDebtor {
   operations: TRetailDebtorOperation[]
 }
 
+export interface TRetailDebtHistoryClient {
+  id: number
+  customer_name: string
+  phone: string | null
+  is_blacklisted: 0 | 1
+  period_debt: number
+  period_paid: number
+  remaining_balance: number
+  is_paid_off: boolean
+  last_operation_at: string
+}
+
+export interface TRetailDebtHistoryOperation {
+  id: number
+  retail_debtor_id: number
+  customer_name: string
+  phone: string | null
+  type: 'DEBT' | 'PAYMENT' | 'RETURN'
+  amount: number
+  description: string | null
+  created_at: string
+  sale_id: number | null
+}
+
+export interface TRetailDebtHistory {
+  clients: TRetailDebtHistoryClient[]
+  operations: TRetailDebtHistoryOperation[]
+}
+
 export interface TAddToBlacklistDirect {
   customer_name: string
   phone?: string

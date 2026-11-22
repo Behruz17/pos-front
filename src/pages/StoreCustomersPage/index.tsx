@@ -36,6 +36,7 @@ import ResellerOperationsHistoryModal from '@/widgets/modals/ResellerOperationsH
 import { ResellerStatisticsModal } from '@/widgets/modals/ResellerStatisticsModal'
 import { CustomerStatisticsModal } from '@/widgets/modals/CustomerStatisticsModal'
 import { StoreIncomeChart } from './StoreIncomeChart'
+import { RetailDebtHistory } from './RetailDebtHistory'
 
 export const StoreCustomersPage = () => {
   const { storeId } = useParams<{ storeId: string }>()
@@ -57,7 +58,7 @@ export const StoreCustomersPage = () => {
   const [showStatisticsModal, setShowStatisticsModal] = useState(false)
   const [statsCustomer, setStatsCustomer] = useState<{ id: number; name: string } | null>(null)
   const [retailDebtorSearch, setRetailDebtorSearch] = useState('')
-  const [retailDebtSubTab, setRetailDebtSubTab] = useState<'all' | 'overdue' | 'blacklist'>('all')
+  const [retailDebtSubTab, setRetailDebtSubTab] = useState<'all' | 'overdue' | 'blacklist' | 'history'>('all')
   // Sales tab: all / retail only / registered customers only
   const [salesChannel, setSalesChannel] = useState<'all' | 'RETAIL' | 'CUSTOMER'>('all')
 
@@ -150,9 +151,11 @@ export const StoreCustomersPage = () => {
 
   const { store, customers } = data
   const retailDebtorSearchValue = retailDebtorSearch.trim().toLowerCase()
-  const overdueDebtors = retailDebtors.filter((d) => !!d.is_overdue)
+  // Blacklisted clients who paid everything off are shown only in the blacklist sub-tab
+  const debtorsWithBalance = retailDebtors.filter((d) => Number(d.remaining_balance) > 0)
+  const overdueDebtors = debtorsWithBalance.filter((d) => !!d.is_overdue)
   const blacklistedDebtors = retailDebtors.filter((d) => !!d.is_blacklisted)
-  const baseDebtors = retailDebtSubTab === 'overdue' ? overdueDebtors : retailDebtSubTab === 'blacklist' ? blacklistedDebtors : retailDebtors
+  const baseDebtors = retailDebtSubTab === 'overdue' ? overdueDebtors : retailDebtSubTab === 'blacklist' ? blacklistedDebtors : debtorsWithBalance
   const filteredRetailDebtors = retailDebtorSearchValue
     ? baseDebtors.filter((debtor) => debtor.customer_name.toLowerCase().includes(retailDebtorSearchValue))
     : baseDebtors
@@ -873,7 +876,7 @@ export const StoreCustomersPage = () => {
               >
                 Все
                 <span className="px-1.5 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600">
-                  {retailDebtors.length}
+                  {debtorsWithBalance.length}
                 </span>
               </button>
               <button
@@ -912,8 +915,23 @@ export const StoreCustomersPage = () => {
                   </span>
                 )}
               </button>
+              <button
+                onClick={() => setRetailDebtSubTab('history')}
+                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+                  retailDebtSubTab === 'history'
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                <History size={14} />
+                История
+              </button>
             </div>
 
+            {retailDebtSubTab === 'history' ? (
+              <RetailDebtHistory storeId={Number(storeId)} onOpenDebtor={setSelectedDebtorDetailsId} />
+            ) : (
+            <>
             <div className="flex items-center gap-3 mb-4">
               <div className="relative flex-1 max-w-sm">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -963,7 +981,7 @@ export const StoreCustomersPage = () => {
               </div>
             </div>
 
-            {retailDebtors.length === 0 ? (
+            {(retailDebtSubTab === 'all' ? debtorsWithBalance : retailDebtors).length === 0 ? (
               <div className="text-center py-10 text-slate-500">Нет розничных должников</div>
             ) : retailDebtSubTab === 'overdue' && overdueDebtors.length === 0 ? (
               <div className="text-center py-10 text-green-600 font-medium">Просроченных должников нет</div>
@@ -1120,6 +1138,8 @@ export const StoreCustomersPage = () => {
                   </tbody>
                 </table>
               </div>
+            )}
+            </>
             )}
           </div>
         ) : activeTab === 'resellers' ? (
