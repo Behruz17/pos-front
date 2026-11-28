@@ -162,7 +162,8 @@ export const IncomeChart = ({
 
                 <div className="absolute inset-0 flex">
                   {items.map((item, i) => {
-                    const cashH = (item.cash / axisMax) * PLOT_HEIGHT
+                    // Cash can be negative on a day with more cash returns than cash sales
+                    const cashH = (Math.max(item.cash, 0) / axisMax) * PLOT_HEIGHT
                     const payH = (item.debt_payments / axisMax) * PLOT_HEIGHT
                     const isSelected = selected === item.key
                     // Hover previews another column; otherwise the clicked one stays open
