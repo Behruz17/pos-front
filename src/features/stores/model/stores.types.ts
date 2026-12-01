@@ -43,6 +43,10 @@ export interface TStoreFinancialSummary {
   total_sales: number;
   total_debts: number;
   total_expenses: number;
+  // Profit of the period (as in the statistics overview) and profit minus expenses
+  profit: number;
+  net_profit: number;
+  products_without_cost: number;
 }
 
 export interface TAllStoresFinancialSummary {

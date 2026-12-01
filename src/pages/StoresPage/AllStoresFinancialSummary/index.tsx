@@ -30,9 +30,6 @@ export const AllStoresFinancialSummary = () => {
   const currentYear = new Date().getFullYear()
   const years = Array.from({ length: 5 }, (_, i) => currentYear - i)
 
-  const calculateProfit = (sales: number, debts: number, expenses: number) => {
-    return sales - debts - expenses
-  }
 
   if (isLoading) {
     return (
@@ -59,7 +56,10 @@ export const AllStoresFinancialSummary = () => {
   const totalSales = data.stores.reduce((sum, store) => sum + store.total_sales, 0)
   const totalDebts = data.stores.reduce((sum, store) => sum + store.total_debts, 0)
   const totalExpenses = data.stores.reduce((sum, store) => sum + store.total_expenses, 0)
-  const totalProfit = calculateProfit(totalSales, totalDebts, totalExpenses)
+  // Profit as in "Статистика" (sales − returns − cost of goods); net profit also subtracts expenses
+  const totalProfit = data.stores.reduce((sum, store) => sum + store.profit, 0)
+  const totalNetProfit = data.stores.reduce((sum, store) => sum + store.net_profit, 0)
+  const signColor = (n: number) => (n >= 0 ? 'text-green-600' : 'text-red-600')
 
   return (
     <div className="space-y-6">
@@ -117,7 +117,7 @@ export const AllStoresFinancialSummary = () => {
         <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm text-slate-500">Общие продажи</div>
+              <div className="text-sm text-slate-500">Поступило денег</div>
               <div className="text-2xl font-bold text-slate-800 mt-1">
                 {formatCurrency(totalSales)}
               </div>
@@ -176,7 +176,7 @@ export const AllStoresFinancialSummary = () => {
                   Магазин
                 </th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Продажи
+                  Поступило денег
                 </th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
                   Долги
@@ -187,11 +187,13 @@ export const AllStoresFinancialSummary = () => {
                 <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
                   Прибыль
                 </th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-slate-500 uppercase tracking-wider">
+                  Прибыль − расходы
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
               {data.stores.map((store) => {
-                const profit = calculateProfit(store.total_sales, store.total_debts, store.total_expenses)
                 return (
                   <tr key={store.store_id} className="hover:bg-slate-50">
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -213,10 +215,13 @@ export const AllStoresFinancialSummary = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right">
-                      <div className={`font-semibold ${
-                        profit >= 0 ? 'text-green-600' : 'text-red-600'
-                      }`}>
-                        {formatCurrency(profit)}
+                      <div className={`font-medium ${signColor(store.profit)}`}>
+                        {formatCurrency(store.profit)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right">
+                      <div className={`font-semibold ${signColor(store.net_profit)}`}>
+                        {formatCurrency(store.net_profit)}
                       </div>
                     </td>
                   </tr>
@@ -244,8 +249,13 @@ export const AllStoresFinancialSummary = () => {
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right">
-                  <div className={totalProfit >= 0 ? 'text-green-600' : 'text-red-600'}>
+                  <div className={signColor(totalProfit)}>
                     {formatCurrency(totalProfit)}
+                  </div>
+                </td>
+                <td className="px-6 py-4 whitespace-nowrap text-right">
+                  <div className={signColor(totalNetProfit)}>
+                    {formatCurrency(totalNetProfit)}
                   </div>
                 </td>
               </tr>

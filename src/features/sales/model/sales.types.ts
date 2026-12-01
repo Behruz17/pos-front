@@ -29,6 +29,8 @@ export interface TSale {
   transaction_id?: number
   /** GET /sales: RETAIL — розница, CUSTOMER — продажа зарегистрированному клиенту */
   channel?: 'RETAIL' | 'CUSTOMER'
+  /** GET /sales: set on payments and returns of a retail debtor, null on retail cash returns */
+  retail_debtor_id?: number | null
 }
 
 export interface TCreateSale {

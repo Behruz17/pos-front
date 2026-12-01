@@ -177,17 +177,19 @@ export const StoreCustomersPage = () => {
     storeSales.filter((t) => t.type === 'SALE').reduce((total, t) => total + Number(t.amount || 0), 0) -
     storeSales.filter((t) => t.type === 'RETURN').reduce((total, t) => total + Number(t.amount || 0), 0)
 
+  // Money received: sales paid at once + debt payments − retail cash returns (money given back).
+  // Returns of debtors and customers only reduce their debt, so they don't change it.
+  const isCashReturn = (t: (typeof storeSales)[number]) =>
+    t.type === 'RETURN' && t.channel === 'RETAIL' && !t.retail_debtor_id
   const paidSum = storeSales
-    .filter((t) => (t.type === 'SALE' && t.payment_status === 'PAID') || t.type === 'PAYMENT' || t.type === 'RETURN')
-    .reduce((total, t) => total + Number(t.amount || 0), 0)
+    .filter((t) => (t.type === 'SALE' && t.payment_status === 'PAID') || t.type === 'PAYMENT' || isCashReturn(t))
+    .reduce((total, t) => total + (t.type === 'RETURN' ? -1 : 1) * Number(t.amount || 0), 0)
 
   const debtSum = storeSales
     .filter((t) => t.type === 'SALE' && t.payment_status === 'DEBT')
     .reduce((total, t) => total + Number(t.amount || 0), 0)
 
-  const paidCount = storeSales.filter(
-    (t) => (t.type === 'SALE' && t.payment_status === 'PAID') || t.type === 'PAYMENT' || t.type === 'RETURN'
-  ).length
+  const paidCount = storeSales.filter((t) => t.type === 'SALE' && t.payment_status === 'PAID').length
   const debtCount = storeSales.filter((t) => t.type === 'SALE' && t.payment_status === 'DEBT').length
 
   // Filter sales by store_id (already done server-side, but keeping for safety)
@@ -818,7 +820,7 @@ export const StoreCustomersPage = () => {
                     <ShoppingCart className="w-6 h-6 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-sm text-blue-600">Общая сумма продаж</p>
+                    <p className="text-sm text-blue-600">Поступило денег</p>
                     <p className="text-2xl font-bold text-slate-800">
                       {financialSummary ? Number(financialSummary.total_sales).toFixed(2) : '0.00'}
                     </p>
