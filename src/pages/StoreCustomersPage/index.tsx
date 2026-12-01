@@ -122,6 +122,8 @@ export const StoreCustomersPage = () => {
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentDescription, setPaymentDescription] = useState('')
   const [showPaymentModal, setShowPaymentModal] = useState(false)
+  // Payment above the remaining debt needs a second click (the warning is shown first)
+  const [overpaymentConfirmed, setOverpaymentConfirmed] = useState(false)
 
   // State for debtor details
   const [selectedDebtorDetailsId, setSelectedDebtorDetailsId] = useState<number | null>(null)
@@ -153,6 +155,12 @@ export const StoreCustomersPage = () => {
   const retailDebtorSearchValue = retailDebtorSearch.trim().toLowerCase()
   // Blacklisted clients who paid everything off are shown only in the blacklist sub-tab
   const debtorsWithBalance = retailDebtors.filter((d) => Number(d.remaining_balance) > 0)
+  // Payment modal: the debtor's remaining debt and whether the entered amount is above it
+  const payDebtor = selectedDebtorId ? retailDebtors.find((d) => d.id === selectedDebtorId) : undefined
+  const payDebtorRemaining = payDebtor ? Number(payDebtor.remaining_balance || 0) : null
+  const payAmountNum = parseFloat(paymentAmount)
+  const isOverpayment =
+    payDebtorRemaining !== null && !isNaN(payAmountNum) && payAmountNum > 0 && payAmountNum > payDebtorRemaining + 0.001
   const overdueDebtors = debtorsWithBalance.filter((d) => !!d.is_overdue)
   const blacklistedDebtors = retailDebtors.filter((d) => !!d.is_blacklisted)
   const baseDebtors = retailDebtSubTab === 'overdue' ? overdueDebtors : retailDebtSubTab === 'blacklist' ? blacklistedDebtors : debtorsWithBalance
@@ -329,6 +337,14 @@ export const StoreCustomersPage = () => {
       return
     }
 
+    const debtor = retailDebtors.find((d) => d.id === debtorId)
+    const remaining = debtor ? Number(debtor.remaining_balance || 0) : null
+    if (remaining !== null && amount > remaining + 0.001 && !overpaymentConfirmed) {
+      setOverpaymentConfirmed(true)
+      toast.error(`Долг клиента ${remaining.toFixed(2)}, а не ${amount.toFixed(2)}. Проверьте сумму`)
+      return
+    }
+
     try {
       await createRetailDebtorPayment({
         id: debtorId,
@@ -338,6 +354,7 @@ export const StoreCustomersPage = () => {
 
       toast.success('Оплата успешно записана')
       setShowPaymentModal(false)
+      setOverpaymentConfirmed(false)
       setPaymentAmount('')
       setPaymentDescription('')
       setSelectedDebtorId(null)
@@ -1094,6 +1111,7 @@ export const StoreCustomersPage = () => {
                                     onClick={(e) => {
                                       e.stopPropagation()
                                       setSelectedDebtorId(debtor.id)
+                                      setOverpaymentConfirmed(false)
                                       setShowPaymentModal(true)
                                     }}
                                     className="text-blue-600 hover:text-blue-800"
@@ -1682,18 +1700,38 @@ export const StoreCustomersPage = () => {
             </div>
 
             <div className="space-y-4">
+              {payDebtorRemaining !== null && (
+                <div className="text-sm text-slate-600">
+                  Текущий долг клиента:{' '}
+                  <span className={`font-semibold ${payDebtorRemaining > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                    {payDebtorRemaining.toFixed(2)}
+                  </span>
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Сумма оплаты *</label>
                 <input
                   type="number"
                   step="0.01"
                   value={paymentAmount}
-                  onChange={(e) => setPaymentAmount(e.target.value)}
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2"
+                  onChange={(e) => {
+                    setPaymentAmount(e.target.value)
+                    setOverpaymentConfirmed(false)
+                  }}
+                  className={`w-full border rounded-lg px-3 py-2 ${isOverpayment ? 'border-red-500' : 'border-slate-300'}`}
                   placeholder="0.00"
                   min="0"
                   required
                 />
+                {isOverpayment && payDebtorRemaining !== null && (
+                  <div className="mt-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+                    Долг клиента {payDebtorRemaining.toFixed(2)}, а не {payAmountNum.toFixed(2)}.
+                    {payDebtorRemaining > 0
+                      ? ` Переплата: ${(payAmountNum - payDebtorRemaining).toFixed(2)}.`
+                      : ' Клиент ничего не должен.'}
+                    {' '}Возможно, эта оплата уже записана.
+                  </div>
+                )}
               </div>
 
               <div>
@@ -1712,9 +1750,15 @@ export const StoreCustomersPage = () => {
                   type="button"
                   onClick={() => handleRecordPayment(selectedDebtorId)}
                   disabled={isCreatingRetailPayment}
-                  className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:bg-slate-400"
+                  className={`flex-1 text-white px-4 py-2 rounded-lg disabled:bg-slate-400 ${
+                    isOverpayment && overpaymentConfirmed ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
                 >
-                  {isCreatingRetailPayment ? 'Обработка...' : 'Записать оплату'}
+                  {isCreatingRetailPayment
+                    ? 'Обработка...'
+                    : isOverpayment && overpaymentConfirmed
+                      ? 'Всё равно записать'
+                      : 'Записать оплату'}
                 </button>
                 <button
                   type="button"
