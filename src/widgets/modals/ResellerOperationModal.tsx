@@ -291,7 +291,7 @@ const ResellerOperationModal = ({ resellerId, resellerName, storeId, onClose }: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between px-6 py-4 border-b">
           <div>
             <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
@@ -362,8 +362,8 @@ const ResellerOperationModal = ({ resellerId, resellerName, storeId, onClose }: 
               {items.map((item, index) => {
                 const filteredProducts = getFilteredProducts(item.product_name)
                 return (
-                  <div key={index} className="grid grid-cols-12 gap-3 items-center">
-                    <div className="col-span-4 relative">
+                  <div key={index} className="grid grid-cols-12 gap-2 sm:gap-3 items-center border-b border-slate-100 pb-3 sm:border-0 sm:pb-0">
+                    <div className="col-span-12 sm:col-span-4 relative">
                       <input
                         ref={refs.current[index]?.productInputRef}
                         type="text"
@@ -394,7 +394,7 @@ const ResellerOperationModal = ({ resellerId, resellerName, storeId, onClose }: 
                       )}
                     </div>
 
-                    <div className="col-span-2">
+                    <div className="col-span-4 sm:col-span-2">
                       <input
                         type="text"
                         value={item.product_code || ''}
@@ -404,7 +404,7 @@ const ResellerOperationModal = ({ resellerId, resellerName, storeId, onClose }: 
                       />
                     </div>
 
-                    <div className="col-span-2">
+                    <div className="col-span-3 sm:col-span-2">
                       <input
                         ref={refs.current[index]?.quantityRef}
                         type="text"
@@ -463,7 +463,7 @@ const ResellerOperationModal = ({ resellerId, resellerName, storeId, onClose }: 
                       />
                     </div>
 
-                    <div className="col-span-1">
+                    <div className="col-span-2 sm:col-span-1">
                       {items.length > 1 && (
                         <button
                           ref={refs.current[index]?.removeButtonRef}

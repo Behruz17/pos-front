@@ -147,61 +147,68 @@ export const CustomerSalesPage = () => {
         <p className="text-sm text-slate-500">Операции клиента</p>
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex justify-end gap-3 mb-4">
-        <button
-          onClick={handleExportOperations}
-          className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
-        >
-          <Download size={16} />
-          Экспорт в Excel
-        </button>
-        <button
-          onClick={handlePrintOperations}
-          className="flex items-center gap-2 bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-50"
-        >
-          <Printer size={16} />
-          Печать
-        </button>
-        <button
-          onClick={handleShareOperations}
-          disabled={sharing}
-          className="flex items-center gap-2 bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
-          {sharing ? 'Отправка...' : 'Отправить'}
-        </button>
-        <button
-          onClick={() => setShowPaymentModal(true)}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-        >
-          <DollarSign size={16} />
-          Оплата
-        </button>
-        <button
-          onClick={() => setShowCreateReturnModal(true)}
-          className="flex items-center gap-2 bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600"
-        >
-          Создать возврат
-        </button>
-        <button
-          onClick={() => setShowSalesForm(!showSalesForm)}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-        >
-          <Plus size={16} />
-          Создать продажу
-        </button>
+      {/* Action Buttons. Phone: sale / payment / return first, then export / print / send; each row of three */}
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:justify-end gap-2 sm:gap-3 mb-4">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2 sm:gap-3 order-2 sm:order-1">
+          <button
+            onClick={handleExportOperations}
+            className="flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-2 bg-green-600 text-white px-2 sm:px-4 py-2 rounded-lg hover:bg-green-700 text-xs sm:text-base whitespace-nowrap"
+          >
+            <Download size={16} />
+            <span className="sm:hidden">Excel</span>
+            <span className="hidden sm:inline">Экспорт в Excel</span>
+          </button>
+          <button
+            onClick={handlePrintOperations}
+            className="flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-2 bg-white border border-slate-300 text-slate-700 px-2 sm:px-4 py-2 rounded-lg hover:bg-slate-50 text-xs sm:text-base whitespace-nowrap"
+          >
+            <Printer size={16} />
+            Печать
+          </button>
+          <button
+            onClick={handleShareOperations}
+            disabled={sharing}
+            className="flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-2 bg-white border border-slate-300 text-slate-700 px-2 sm:px-4 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-base whitespace-nowrap"
+          >
+            {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
+            {sharing ? 'Отправка...' : 'Отправить'}
+          </button>
+        </div>
+        <div className="grid grid-cols-3 sm:flex gap-2 sm:gap-3 order-1 sm:order-2">
+          <button
+            onClick={() => setShowPaymentModal(true)}
+            className="flex justify-center items-center gap-2 bg-blue-600 text-white px-2 sm:px-4 py-2.5 sm:py-2 rounded-lg hover:bg-blue-700 text-sm lg:text-base whitespace-nowrap"
+          >
+            <DollarSign size={16} />
+            Оплата
+          </button>
+          <button
+            onClick={() => setShowCreateReturnModal(true)}
+            className="flex justify-center items-center gap-2 bg-yellow-500 text-white px-2 sm:px-4 py-2.5 sm:py-2 rounded-lg hover:bg-yellow-600 text-sm lg:text-base whitespace-nowrap"
+          >
+            <span className="sm:hidden">Возврат</span>
+            <span className="hidden sm:inline">Создать возврат</span>
+          </button>
+          <button
+            onClick={() => setShowSalesForm(!showSalesForm)}
+            className="flex justify-center items-center gap-2 bg-blue-600 text-white px-2 sm:px-4 py-2.5 sm:py-2 rounded-lg hover:bg-blue-700 text-sm lg:text-base whitespace-nowrap"
+          >
+            <Plus size={16} />
+            <span className="sm:hidden">Продажа</span>
+            <span className="hidden sm:inline">Создать продажу</span>
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
-        <div className="flex flex-wrap gap-4 items-center">
+      <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-6 shadow-sm mb-6">
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-4 sm:items-center">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Месяц</label>
             <select
               value={selectedMonth ?? ''}
               onChange={(e) => setSelectedMonth(e.target.value ? parseInt(e.target.value) : undefined)}
-              className="border border-slate-300 rounded-lg px-3 py-2"
+              className="w-full sm:w-auto border border-slate-300 rounded-lg px-2 sm:px-3 py-2 text-sm sm:text-base"
             >
               <option value="">Все месяцы</option>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((month) => (
@@ -216,7 +223,7 @@ export const CustomerSalesPage = () => {
             <select
               value={selectedYear ?? ''}
               onChange={(e) => setSelectedYear(e.target.value ? parseInt(e.target.value) : undefined)}
-              className="border border-slate-300 rounded-lg px-3 py-2"
+              className="w-full sm:w-auto border border-slate-300 rounded-lg px-2 sm:px-3 py-2 text-sm sm:text-base"
             >
               <option value="">Все годы</option>
               {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - 5 + i).map((year) => (
@@ -231,7 +238,7 @@ export const CustomerSalesPage = () => {
             <select
               value={selectedType ?? ''}
               onChange={(e) => setSelectedType(e.target.value as 'PAID' | 'DEBT' | 'PAYMENT' | 'RETURN' | undefined)}
-              className="border border-slate-300 rounded-lg px-3 py-2"
+              className="w-full sm:w-auto border border-slate-300 rounded-lg px-2 sm:px-3 py-2 text-sm sm:text-base"
             >
               <option value="">Все типы</option>
               <option value="PAID">Оплачено</option>
@@ -246,7 +253,7 @@ export const CustomerSalesPage = () => {
               setSelectedYear(undefined)
               setSelectedType(undefined)
             }}
-            className="mt-6 text-sm text-slate-600 hover:text-slate-800"
+            className="col-span-3 text-left sm:mt-6 text-sm text-blue-600 sm:text-slate-600 hover:text-slate-800"
           >
             Сбросить фильтры
           </button>
@@ -254,7 +261,7 @@ export const CustomerSalesPage = () => {
       </div>
 
       {/* Total Summary */}
-      <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 mb-6">
+      <div className="bg-blue-50 border border-blue-200 rounded-2xl p-3 sm:p-6 mb-6">
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <div className="text-blue-800">
@@ -287,7 +294,7 @@ export const CustomerSalesPage = () => {
 
       {/* Sales Form */}
       {showSalesForm && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-6 shadow-sm">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-lg font-semibold text-slate-800">Создать продажу</h2>
             <button onClick={() => setShowSalesForm(false)} className="text-slate-500 hover:text-slate-700">
@@ -326,7 +333,7 @@ export const CustomerSalesPage = () => {
         initialStoreId={Number(storeId)}
       />
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-800 mb-4">Список операций</h2>
 
         {sales.length === 0 ? (
@@ -338,31 +345,31 @@ export const CustomerSalesPage = () => {
                 <tr>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
+                    className="hidden sm:table-cell px-3 sm:px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
                   >
                     ID
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
+                    className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
                   >
                     Дата
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
+                    className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
                   >
                     Сумма
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
+                    className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
                   >
                     Тип
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
+                    className="hidden sm:table-cell px-3 sm:px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"
                   >
                     Магазин
                   </th>
@@ -381,17 +388,17 @@ export const CustomerSalesPage = () => {
                       }
                     }}
                   >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">#{sale.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    <td className="hidden sm:table-cell px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium text-slate-900">#{sale.id}</td>
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-slate-500">
                       <div className="flex items-center gap-1">
                         <Calendar size={14} />
                         {new Date(sale.date).toLocaleDateString()}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium text-slate-900">
                       {sale.sum.toLocaleString()}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm">
                       <span
                         className={`px-2 py-1 rounded-full text-xs ${sale.type === 'DEBT' ? 'bg-red-100 text-red-800' : sale.type === 'PAYMENT' ? 'bg-green-100 text-green-800' : sale.type === 'RETURN' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}
                       >
@@ -404,7 +411,7 @@ export const CustomerSalesPage = () => {
                               : 'Оплачено'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{sale.store_name}</td>
+                    <td className="hidden sm:table-cell px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-slate-500">{sale.store_name}</td>
                   </tr>
                 ))}
               </tbody>

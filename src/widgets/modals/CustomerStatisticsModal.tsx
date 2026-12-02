@@ -103,10 +103,10 @@ export const CustomerStatisticsModal = ({ isOpen, onClose, storeId, customerId, 
           : 'все годы'
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-200">
+        <div className="flex items-start sm:items-center justify-between gap-3 p-4 sm:p-6 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-100 rounded-lg">
@@ -119,7 +119,7 @@ export const CustomerStatisticsModal = ({ isOpen, onClose, storeId, customerId, 
             {customerId && customerName && (
               <p className="text-sm text-slate-500 mt-1">{customerName}</p>
             )}
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <select
                 value={selectedYear ?? ''}
                 onChange={(e) => setSelectedYear(e.target.value ? parseInt(e.target.value) : undefined)}

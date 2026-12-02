@@ -32,7 +32,7 @@ const CustomersPage = () => {
           <button
             onClick={() => setModalId(null)}
             className="
-            inline-flex items-center justify-center gap-2
+            inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-2
             px-4 py-2 rounded-xl
             bg-blue-600 text-white text-sm font-medium
             hover:bg-blue-700 transition
@@ -50,7 +50,7 @@ const CustomersPage = () => {
         <div className="bg-white border rounded-2xl p-8 text-center text-slate-500">Клиенты пока не добавлены</div>
       ) : (
         <>
-          <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-white border border-slate-200 rounded-2xl shadow-sm overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr className="text-left text-slate-600">

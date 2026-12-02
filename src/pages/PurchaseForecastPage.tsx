@@ -284,7 +284,7 @@ const PurchaseForecastPage = () => {
       ) : (
         <div className={isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
           {/* Mobile cards */}
-          <div className="grid gap-3 md:hidden">
+          <div className="grid grid-cols-1 gap-3 md:hidden">
             {filteredRows.map((p) => (
               <div key={p.id} className="border border-slate-200 rounded-2xl p-4 bg-white shadow-sm flex gap-4">
                 <ProductImage src={p.image || ''} alt={p.name} size={64} />

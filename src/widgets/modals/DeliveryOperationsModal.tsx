@@ -151,14 +151,14 @@ export const DeliveryOperationsModal = ({ isOpen, onClose, driverId, driverName,
   ].filter((stat) => stat.value)
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-200 shrink-0">
+        <div className="flex items-start sm:items-center justify-between gap-3 p-4 sm:p-6 border-b border-slate-200 shrink-0">
           <div>
             <h2 className="text-xl font-semibold text-slate-800">Операции доставщика</h2>
             <p className="text-sm text-slate-500 mt-1">{driverName}</p>
-            <div className="mt-2.5 flex items-center gap-2">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <select
                 value={selectedYear ?? ''}
                 onChange={(e) => handleYearChange(e.target.value)}
@@ -174,13 +174,13 @@ export const DeliveryOperationsModal = ({ isOpen, onClose, driverId, driverName,
                   type="button"
                   onClick={() => selectedYear && setIsMonthDropdownOpen((v) => !v)}
                   disabled={!selectedYear}
-                  className="flex items-center gap-1 px-2 py-1 border border-slate-300 rounded-lg text-sm text-slate-700 bg-white disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 whitespace-nowrap px-2 py-1 border border-slate-300 rounded-lg text-sm text-slate-700 bg-white disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {monthDropdownLabel}
                   <ChevronDown size={14} className="text-slate-400" />
                 </button>
                 {isMonthDropdownOpen && selectedYear && (
-                  <div className="absolute z-10 mt-1 w-56 bg-white border border-slate-200 rounded-xl shadow-lg p-2.5">
+                  <div className="absolute -left-20 sm:left-0 z-10 mt-1 w-56 bg-white border border-slate-200 rounded-xl shadow-lg p-2.5">
                     <div className="grid grid-cols-3 gap-1.5">
                       {MONTH_SHORT_NAMES.map((name, i) => {
                         const month = i + 1
@@ -243,13 +243,15 @@ export const DeliveryOperationsModal = ({ isOpen, onClose, driverId, driverName,
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={() => setShowStatsModal(true)}
+              title="Статистика"
+              aria-label="Статистика"
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-purple-600 text-white text-sm font-medium hover:bg-purple-700 transition"
             >
               <BarChart3 size={16} />
-              Статистика
+              <span className="hidden sm:inline">Статистика</span>
             </button>
             <button
               onClick={onClose}
@@ -261,7 +263,7 @@ export const DeliveryOperationsModal = ({ isOpen, onClose, driverId, driverName,
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto flex-1 min-h-0">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0">
           {isLoading ? (
             <div className="text-sm text-slate-500">Загрузка операций...</div>
           ) : isError ? (

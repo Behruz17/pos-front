@@ -362,7 +362,7 @@ export const CreateProductModal = ({ onClose }: { onClose: () => void }) => {
           ))}
         </div>
 
-        <div className="mt-6 flex justify-between items-center">
+        <div className="mt-6 flex flex-wrap gap-3 justify-between items-center">
           <button
             onClick={addProduct}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm"

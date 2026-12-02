@@ -169,17 +169,17 @@ const ProductsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-slate-800">Каталог товаров</h2>
           <p className="text-sm text-slate-500">Полный список продукции</p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:justify-end gap-2 sm:gap-3 min-w-0">
           {isAdmin && (
             <button
               onClick={() => navigate(paths.productStats())}
-              className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 transition-colors duration-200"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 transition-colors duration-200"
             >
               <BarChart3 size={16} />
               Статистика
@@ -189,7 +189,7 @@ const ProductsPage = () => {
           <button
             onClick={handleExcelExport}
             disabled={excelExporting || filtered.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 focus:ring-2 focus:ring-green-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors duration-200"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 focus:ring-2 focus:ring-green-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors duration-200"
           >
             <svg
               className="w-4 h-4"
@@ -211,7 +211,7 @@ const ProductsPage = () => {
           <button
             onClick={handlePrint}
             disabled={filtered.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
             title="Печать"
           >
             <Printer size={16} />
@@ -221,14 +221,14 @@ const ProductsPage = () => {
           <button
             onClick={handleShare}
             disabled={sharing || filtered.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
             title="Отправить"
           >
             {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
             {sharing ? 'Отправка...' : 'Отправить'}
           </button>
 
-          <div className="relative w-full sm:w-72">
+          <div className="relative col-span-2 w-full sm:w-72">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={search}
@@ -241,7 +241,7 @@ const ProductsPage = () => {
           <select
             value={supplierFilter}
             onChange={(e) => setSupplierFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 pl-3 pr-8 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 appearance-none bg-white"
+            className="col-span-2 min-w-0 max-w-full rounded-xl border border-slate-300 pl-3 pr-8 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 appearance-none bg-white"
           >
             <option value="all">Все поставщики</option>
             <option value="none">Без поставщика</option>
@@ -255,16 +255,16 @@ const ProductsPage = () => {
           {isAdmin && (
             <button
               onClick={() => setOpenProductModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm hover:bg-blue-700 transition"
+              className="col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm hover:bg-blue-700 transition"
             >
               <Plus size={16} />
-              <span className="hidden sm:inline">Добавить</span>
+              <span>Добавить</span>
             </button>
           )}
         </div>
       </div>
 
-      <div className="grid gap-4 md:hidden">
+      <div className="grid grid-cols-1 gap-4 md:hidden">
         {filtered.map((p) => (
           <div
             key={p.id}

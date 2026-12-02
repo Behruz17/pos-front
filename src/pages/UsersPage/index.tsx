@@ -61,7 +61,7 @@ const UsersPage = () => {
         </div>
       ) : (
         <>
-          <div className="hidden md:block bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr className="text-left text-slate-600">

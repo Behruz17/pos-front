@@ -26,11 +26,11 @@ export const ExpensesPage = () => {
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-8">
+    <div className="sm:p-6 max-w-6xl mx-auto space-y-8">
       <h1 className="text-3xl font-bold text-gray-800">Расходы</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
-        <div className="bg-white border rounded-2xl p-6 shadow-sm">
+        <div className="bg-white border rounded-2xl p-3 sm:p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-blue-100 rounded-lg">
               <PackagePlus className="w-6 h-6 text-blue-600" />
@@ -41,7 +41,7 @@ export const ExpensesPage = () => {
           <CreateExpenseForm />
         </div>
 
-        <div className="bg-white border rounded-2xl p-6 shadow-sm">
+        <div className="bg-white border rounded-2xl p-3 sm:p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-green-100 rounded-lg">
               <Calendar className="w-6 h-6 text-green-600" />

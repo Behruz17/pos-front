@@ -90,7 +90,7 @@ const StockPage = () => {
         {!filtered.length && <EmptyState />}
       </div>
 
-      <div className="hidden md:block bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="hidden md:block bg-white border border-slate-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b">
             <tr>

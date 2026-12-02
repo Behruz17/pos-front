@@ -46,7 +46,7 @@ const ReturnsViewModal = ({ id, onClose }: Props) => {
         <MetaItem icon={<Hash size={16} />} label="Продажа" value={data.sale_id ? `#${data.sale_id}` : '—'} />
       </div>
 
-      <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden">
+      <div className="hidden md:block border border-slate-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b">
             <tr>

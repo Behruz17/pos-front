@@ -66,11 +66,11 @@ const TabComponent = ({
 
         flex items-center justify-center gap-2
 
-        px-4 py-2 rounded-xl sm:rounded-none
+        px-1.5 sm:px-3 lg:px-4 py-2 rounded-xl sm:rounded-none shrink-0 whitespace-nowrap
 
-        text-sm font-medium transition
+        text-[13px] sm:text-sm font-medium transition
 
-        w-full sm:w-auto
+        grow sm:grow-0
 
 
 
@@ -408,7 +408,7 @@ export const WarehouseProducts = ({
 
 
 
-      <div className="flex gap-2 sm:gap-4 sm:border-b sm:border-slate-200">
+      <div className="flex sm:gap-1 lg:gap-4 overflow-x-auto sm:border-b sm:border-slate-200">
 
         <TabComponent
 
@@ -715,7 +715,7 @@ export const WarehouseProducts = ({
 
         <div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-6">
 
             <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
 
@@ -771,10 +771,10 @@ export const WarehouseProducts = ({
 
             {isAdmin && (
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setShowStatsModal(true)}
-                  className="
+                  className="grow sm:grow-0 shrink-0 whitespace-nowrap 
                   inline-flex items-center justify-center gap-2
                   px-4 py-2 rounded-lg
                   bg-purple-600 text-white text-sm font-medium
@@ -786,7 +786,7 @@ export const WarehouseProducts = ({
                 </button>
                 <button
                   onClick={() => setAddingSupplier(true)}
-                  className="
+                  className="grow sm:grow-0 shrink-0 whitespace-nowrap 
                   inline-flex items-center justify-center gap-2
                   px-4 py-2 rounded-lg
                   bg-blue-600 text-white text-sm font-medium
@@ -1087,15 +1087,15 @@ export const WarehouseProducts = ({
 
         <div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-6">
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
 
               <button 
 
                 onClick={() => setSelectedSupplier(null)}
 
-                className="flex items-center gap-2 text-slate-600 hover:text-slate-800"
+                className="shrink-0 whitespace-nowrap flex items-center gap-2 text-slate-600 hover:text-slate-800"
 
               >
 
@@ -1117,7 +1117,7 @@ export const WarehouseProducts = ({
 
               onClick={() =>isAdmin && setShowPaymentModal(true)}
 
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition"
+              className="shrink-0 whitespace-nowrap flex justify-center items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition"
 
             >
 
@@ -1348,7 +1348,7 @@ export const WarehouseProducts = ({
       {tab === 'new' && (
 
         <div>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-6">
             <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
               <div className="relative max-w-sm">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -1364,7 +1364,7 @@ export const WarehouseProducts = ({
             {isAdmin && (
               <button
                 onClick={() => setAddingDriver(true)}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
+                className="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
               >
                 <Plus size={16} />
                 Добавить доставщика

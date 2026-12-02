@@ -9,7 +9,7 @@ export const SalesPage = () => {
   const [tab, setTab] = useState<Tab>('sales')
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-8">
+    <div className="sm:p-6 max-w-6xl mx-auto space-y-8">
       <div>
         <h1 className="text-3xl font-bold text-gray-800">
           {tab === 'sales' ? 'Продажи' : 'Возвраты'}
@@ -30,7 +30,7 @@ export const SalesPage = () => {
         </TabButton>
       </div>
 
-      <div className="bg-white border rounded-2xl p-6 shadow-sm">
+      <div className="bg-white border rounded-2xl p-3 sm:p-6 shadow-sm">
         {tab === 'sales' ? (
           <>
             <div className="flex items-center gap-3 mb-6">

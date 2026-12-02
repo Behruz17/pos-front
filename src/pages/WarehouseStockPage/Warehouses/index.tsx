@@ -53,7 +53,7 @@ export const Warehouses = ({ onSelect }: { onSelect: (id: number) => void }) => 
           <p className="text-xs sm:text-sm text-slate-500">Список доступных складов</p>
         </div>
         {isAdmin && (
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2">
             <button
               onClick={() => navigate(paths.warehousesStockMove())}
               className="
@@ -70,7 +70,7 @@ export const Warehouses = ({ onSelect }: { onSelect: (id: number) => void }) => 
         "
             >
               <ArrowRightLeft size={16} />
-              <span className="hidden sm:inline">Переместить товары</span>
+              <span className="hidden sm:inline whitespace-nowrap">Переместить товары</span>
             </button>
             <button
               onClick={() => setModalOpen(true)}
@@ -88,7 +88,7 @@ export const Warehouses = ({ onSelect }: { onSelect: (id: number) => void }) => 
       "
             >
               <Plus size={16} />
-              <span className="hidden sm:inline ">Добавить склад</span>
+              <span className="hidden sm:inline whitespace-nowrap">Добавить склад</span>
             </button>
           </div>
         )}

@@ -440,62 +440,62 @@ export const StoreCustomersPage = () => {
         <p className="text-sm text-slate-500">Управление магазином</p>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-slate-200">
+      {/* Tabs: scroll sideways on phones instead of squeezing */}
+      <div className="flex overflow-x-auto border-b border-slate-200">
         <button
           onClick={() => setActiveTab('customers')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-colors ${activeTab === 'customers' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+          className={`flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${activeTab === 'customers' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
         >
           <Users size={18} />
           Клиенты
         </button>
         <button
           onClick={() => setActiveTab('expenses')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-colors ${activeTab === 'expenses' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+          className={`flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${activeTab === 'expenses' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
         >
           <Coins size={18} />
           Расходы
         </button>
         <button
           onClick={() => setActiveTab('sales')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-colors ${activeTab === 'sales' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+          className={`flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${activeTab === 'sales' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
         >
           <ShoppingCart size={18} />
           Продажи
         </button>
         <button
           onClick={() => setActiveTab('statistics')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-colors ${activeTab === 'statistics' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+          className={`flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${activeTab === 'statistics' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
         >
           <BarChart3 size={18} />
           Статистика
         </button>
         <button
           onClick={() => setActiveTab('retailDebts')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-colors ${activeTab === 'retailDebts' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+          className={`flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${activeTab === 'retailDebts' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
         >
           <User size={18} />
           Долги в розницу
         </button>
         <button
           onClick={() => setActiveTab('resellers')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-colors ${activeTab === 'resellers' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+          className={`flex shrink-0 items-center gap-2 px-3 sm:px-4 py-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${activeTab === 'resellers' ? 'border-blue-500 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
         >
           <Building2 size={18} />
           Ресселеры
         </button>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-6 shadow-sm">
         {activeTab === 'customers' ? (
           <>
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
               <h3 className="text-lg font-semibold text-slate-800">Клиенты магазина</h3>
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowCreateCustomerModal(true)}
                   disabled={!isAdmin && me?.store_id !== Number(storeId)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
+                  className={`flex flex-1 sm:flex-none justify-center items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     }`}
@@ -521,15 +521,15 @@ export const StoreCustomersPage = () => {
                     className="border border-slate-200 rounded-xl p-4 hover:bg-slate-50 transition-colors cursor-pointer relative"
                     onClick={() => storeId && navigate(paths.customerSales(customer.id.toString(), storeId))}
                   >
-                    <div className="flex justify-between items-start">
-                      <div className="flex-1">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                      <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 bg-slate-100 rounded-lg">
+                          <div className="p-2 bg-slate-100 rounded-lg shrink-0">
                             <Package size={18} className="text-slate-600" />
                           </div>
-                          <div>
-                            <h3 className="font-medium text-slate-800">{customer.full_name}</h3>
-                            <div className="flex items-center gap-4 mt-1 text-sm text-slate-600">
+                          <div className="min-w-0">
+                            <h3 className="font-medium text-slate-800 break-words">{customer.full_name}</h3>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm text-slate-600">
                               <div className="flex items-center gap-1">
                                 <Phone size={14} />
                                 <span>{customer.phone}</span>
@@ -543,10 +543,11 @@ export const StoreCustomersPage = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-2">
-                        <div className="text-right">
+                      {/* Phone: balance on the left, buttons on the right, under the name */}
+                      <div className="flex items-center sm:items-start gap-2 border-t border-slate-100 pt-3 sm:border-0 sm:pt-0">
+                        <div className="mr-auto sm:mr-0 sm:text-right">
                           <div
-                            className={`text-sm font-medium ${Number(customer.balance) < 0 ? 'text-red-600' : 'text-green-600'}`}
+                            className={`text-base sm:text-sm font-medium ${Number(customer.balance) < 0 ? 'text-red-600' : 'text-green-600'}`}
                           >
                             {Number(customer.balance).toLocaleString()}
                           </div>
@@ -560,12 +561,12 @@ export const StoreCustomersPage = () => {
                             setStatsCustomer({ id: customer.id, name: customer.full_name })
                           }}
                           className="
-                          p-1.5 rounded-lg
+                          p-2.5 sm:p-1.5 rounded-lg
                           bg-white border border-slate-200
                           text-slate-400 hover:text-purple-600 hover:border-purple-500
                           transition-all duration-200
                           focus:outline-none focus:ring-2 focus:ring-purple-500
-                          self-start mt-1
+                          sm:self-start sm:mt-1
                         "
                           title="Статистика клиента"
                         >
@@ -579,12 +580,12 @@ export const StoreCustomersPage = () => {
                             setEditingCustomerId(customer.id)
                           }}
                           className="
-                          p-1.5 rounded-lg
+                          p-2.5 sm:p-1.5 rounded-lg
                           bg-white border border-slate-200
                           text-slate-400 hover:text-blue-600 hover:border-blue-500
                           transition-all duration-200
                           focus:outline-none focus:ring-2 focus:ring-blue-500
-                          self-start mt-1
+                          sm:self-start sm:mt-1
                         "
                           title="Редактировать клиента"
                         >
@@ -600,12 +601,12 @@ export const StoreCustomersPage = () => {
         ) : activeTab === 'expenses' ? (
           /* Expenses Tab Content */
           <div>
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
               <h3 className="text-lg font-semibold text-slate-800">Расходы магазина</h3>
               <button
                 onClick={() => setShowExpenseForm(!showExpenseForm)}
                 disabled={!isAdmin && me?.store_id !== Number(storeId)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
+                className={`flex justify-center items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
                     ? 'bg-blue-600 text-white hover:bg-blue-700'
                     : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
@@ -884,10 +885,10 @@ export const StoreCustomersPage = () => {
             <h3 className="text-lg font-semibold text-slate-800 mb-4">Долги в розницу</h3>
 
             {/* Sub-tabs */}
-            <div className="flex gap-2 mb-4 border-b border-slate-200">
+            <div className="flex gap-1 sm:gap-2 mb-4 border-b border-slate-200 overflow-x-auto">
               <button
                 onClick={() => setRetailDebtSubTab('all')}
-                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+                className={`flex shrink-0 whitespace-nowrap items-center gap-2 px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                   retailDebtSubTab === 'all'
                     ? 'border-blue-500 text-blue-600'
                     : 'border-transparent text-slate-500 hover:text-slate-700'
@@ -900,7 +901,7 @@ export const StoreCustomersPage = () => {
               </button>
               <button
                 onClick={() => setRetailDebtSubTab('overdue')}
-                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+                className={`flex shrink-0 whitespace-nowrap items-center gap-2 px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                   retailDebtSubTab === 'overdue'
                     ? 'border-red-500 text-red-600'
                     : 'border-transparent text-slate-500 hover:text-slate-700'
@@ -918,7 +919,7 @@ export const StoreCustomersPage = () => {
               </button>
               <button
                 onClick={() => setRetailDebtSubTab('blacklist')}
-                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+                className={`flex shrink-0 whitespace-nowrap items-center gap-2 px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                   retailDebtSubTab === 'blacklist'
                     ? 'border-gray-800 text-gray-900'
                     : 'border-transparent text-slate-500 hover:text-slate-700'
@@ -936,7 +937,7 @@ export const StoreCustomersPage = () => {
               </button>
               <button
                 onClick={() => setRetailDebtSubTab('history')}
-                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+                className={`flex shrink-0 whitespace-nowrap items-center gap-2 px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                   retailDebtSubTab === 'history'
                     ? 'border-blue-500 text-blue-600'
                     : 'border-transparent text-slate-500 hover:text-slate-700'
@@ -951,8 +952,8 @@ export const StoreCustomersPage = () => {
               <RetailDebtHistory storeId={Number(storeId)} onOpenDebtor={setSelectedDebtorDetailsId} />
             ) : (
             <>
-            <div className="flex items-center gap-3 mb-4">
-              <div className="relative flex-1 max-w-sm">
+            <div className="flex items-center gap-2 sm:gap-3 mb-4">
+              <div className="relative flex-1 min-w-0 max-w-sm">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   value={retailDebtorSearch}
@@ -972,10 +973,11 @@ export const StoreCustomersPage = () => {
               </div>
               <button
                 onClick={() => setShowAddBlacklistModal(true)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition-colors whitespace-nowrap"
+                className="flex shrink-0 items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition-colors whitespace-nowrap"
               >
                 <Ban size={14} />
-                Добавить в ЧС
+                <span className="sm:hidden">В ЧС</span>
+                <span className="hidden sm:inline">Добавить в ЧС</span>
               </button>
             </div>
 
@@ -1009,7 +1011,93 @@ export const StoreCustomersPage = () => {
             ) : filteredRetailDebtors.length === 0 ? (
               <div className="text-center py-10 text-slate-500">Должники не найдены</div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              {/* Phone: one card per debtor, debt and actions visible without scrolling sideways */}
+              <div className="sm:hidden space-y-2">
+                {filteredRetailDebtors.map((debtor) => (
+                  <div
+                    key={`m-${debtor.id}`}
+                    className={`border rounded-xl p-3 cursor-pointer ${debtor.is_blacklisted ? 'bg-gray-100 border-gray-300' : debtor.is_overdue ? 'bg-red-50 border-red-200' : 'border-slate-200'}`}
+                    onClick={() => setSelectedDebtorDetailsId(debtor.id)}
+                  >
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                          {!!debtor.is_blacklisted && <Ban size={14} className="text-gray-700 shrink-0" />}
+                          {!!debtor.is_overdue && <AlertTriangle size={14} className="text-red-500 shrink-0" />}
+                          <span className="break-words">{debtor.customer_name}</span>
+                        </div>
+                        <div className="text-xs text-slate-500 mt-0.5">{debtor.phone}</div>
+                      </div>
+                      {retailDebtSubTab !== 'blacklist' && (
+                        <div className="text-right shrink-0">
+                          <div className={`text-base font-semibold ${Number(debtor.remaining_balance) > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                            {Number(debtor.remaining_balance).toFixed(2)}
+                          </div>
+                          <div className="text-xs text-slate-500">из {Number(debtor.total_debt).toFixed(2)}</div>
+                        </div>
+                      )}
+                    </div>
+                    {retailDebtSubTab !== 'blacklist' && debtor.debt_deadline && (
+                      <div className="mt-2">
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${debtor.is_overdue ? 'bg-red-200 text-red-900' : 'bg-yellow-100 text-yellow-800'}`}>
+                          Срок: {new Date(debtor.debt_deadline).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                          {!!debtor.is_overdue && ' ⚠ Просрочен'}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex gap-2 mt-3">
+                      {retailDebtSubTab !== 'blacklist' && (
+                        <>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setSelectedDebtorId(debtor.id)
+                              setOverpaymentConfirmed(false)
+                              setShowPaymentModal(true)
+                            }}
+                            disabled={isCreatingRetailPayment}
+                            className="flex flex-1 justify-center items-center gap-2 px-3 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-700"
+                          >
+                            <Wallet size={16} />
+                            Оплатить
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setDeadlineDebtorId(debtor.id)
+                              setNewDeadline(debtor.debt_deadline ? debtor.debt_deadline.slice(0, 10) : '')
+                              setShowDeadlineModal(true)
+                            }}
+                            disabled={isUpdatingDeadline}
+                            className="flex justify-center items-center gap-2 px-3 py-2 rounded-lg border border-orange-300 text-orange-600 text-sm bg-white"
+                          >
+                            <CalendarClock size={16} />
+                            Срок
+                          </button>
+                        </>
+                      )}
+                      {(retailDebtSubTab === 'overdue' || retailDebtSubTab === 'blacklist') && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setBlacklistDebtorId(debtor.id)
+                            setBlacklistAction(debtor.is_blacklisted ? 'remove' : 'add')
+                            setBlacklistReason('')
+                            setShowBlacklistModal(true)
+                          }}
+                          disabled={isTogglingBlacklist}
+                          className="flex justify-center items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm bg-white"
+                        >
+                          <Ban size={16} />
+                          {debtor.is_blacklisted ? 'Убрать из ЧС' : 'В ЧС'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden sm:block overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50">
                     <tr>
@@ -1158,6 +1246,7 @@ export const StoreCustomersPage = () => {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
             </>
             )}
@@ -1165,12 +1254,12 @@ export const StoreCustomersPage = () => {
         ) : activeTab === 'resellers' ? (
           /* Resellers Tab Content */
           <div>
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3 mb-4">
               <h3 className="text-lg font-semibold text-slate-800">Ресселеры</h3>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 sm:flex gap-2">
                 <button
                   onClick={() => setShowStatisticsModal(true)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors"
+                  className="flex justify-center items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors text-sm sm:text-base whitespace-nowrap"
                 >
                   <BarChart3 size={16} />
                   Статистика
@@ -1178,7 +1267,7 @@ export const StoreCustomersPage = () => {
                 <button
                   onClick={() => setShowCreateResellerModal(true)}
                   disabled={!isAdmin && me?.store_id !== Number(storeId)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
+                  className={`flex justify-center items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-sm sm:text-base whitespace-nowrap ${isAdmin || me?.store_id === Number(storeId)
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     }`}
@@ -1189,7 +1278,8 @@ export const StoreCustomersPage = () => {
                   }
                 >
                   <Plus size={16} />
-                  Добавить реселлера
+                  <span className="sm:hidden">Добавить</span>
+                  <span className="hidden sm:inline">Добавить реселлера</span>
                 </button>
               </div>
             </div>
@@ -1216,15 +1306,15 @@ export const StoreCustomersPage = () => {
                     key={reseller.id}
                     className="border border-slate-200 rounded-xl p-4 hover:bg-slate-50 transition-colors relative"
                   >
-                    <div className="flex justify-between items-start">
-                      <div className="flex-1">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
+                      <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 bg-slate-100 rounded-lg">
+                          <div className="p-2 bg-slate-100 rounded-lg shrink-0">
                             <Building2 size={18} className="text-slate-600" />
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-medium text-slate-800">{reseller.name}</h3>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-medium text-slate-800 break-words">{reseller.name}</h3>
                               <span
                                 className={`px-2 py-1 rounded-full text-xs ${reseller.status === 1 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
                               >
@@ -1241,10 +1331,11 @@ export const StoreCustomersPage = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-2">
-                        <div className="text-right">
+                      {/* Phone: balance on its own line, the five buttons in a row under it */}
+                      <div className="flex flex-wrap sm:flex-nowrap justify-end items-center sm:items-start gap-2 border-t border-slate-100 pt-3 sm:border-0 sm:pt-0">
+                        <div className="w-full sm:w-auto flex flex-row-reverse justify-between items-baseline sm:block sm:text-right">
                           <div
-                            className={`text-sm font-medium ${Number(reseller.balance) < 0 ? 'text-red-600' : 'text-green-600'}`}
+                            className={`text-base sm:text-sm font-medium ${Number(reseller.balance) < 0 ? 'text-red-600' : 'text-green-600'}`}
                           >
                             {Number(reseller.balance).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </div>
@@ -1258,12 +1349,12 @@ export const StoreCustomersPage = () => {
                             setEditingResellerId(reseller.id)
                           }}
                           className="
-                          p-1.5 rounded-lg
+                          p-2.5 sm:p-1.5 rounded-lg
                           bg-white border border-slate-200
                           text-slate-400 hover:text-blue-600 hover:border-blue-500
                           transition-all duration-200
                           focus:outline-none focus:ring-2 focus:ring-blue-500
-                          self-start mt-1
+                          sm:self-start sm:mt-1
                         "
                           title="Редактировать реселлера"
                         >
@@ -1277,12 +1368,12 @@ export const StoreCustomersPage = () => {
                             handleDeleteReseller(reseller.id, reseller.name)
                           }}
                           className="
-                          p-1.5 rounded-lg
+                          p-2.5 sm:p-1.5 rounded-lg
                           bg-white border border-slate-200
                           text-slate-400 hover:text-red-600 hover:border-red-500
                           transition-all duration-200
                           focus:outline-none focus:ring-2 focus:ring-red-500
-                          self-start mt-1
+                          sm:self-start sm:mt-1
                         "
                           title="Удалить реселлера"
                         >
@@ -1296,12 +1387,12 @@ export const StoreCustomersPage = () => {
                             setOperationResellerId(reseller.id)
                           }}
                           className="
-                          p-1.5 rounded-lg
+                          p-2.5 sm:p-1.5 rounded-lg
                           bg-white border border-slate-200
                           text-slate-400 hover:text-blue-600 hover:border-blue-500
                           transition-all duration-200
                           focus:outline-none focus:ring-2 focus:ring-blue-500
-                          self-start mt-1
+                          sm:self-start sm:mt-1
                         "
                           title="Операции с реселлером"
                         >
@@ -1315,12 +1406,12 @@ export const StoreCustomersPage = () => {
                             setPaymentResellerId(reseller.id)
                           }}
                           className="
-                          p-1.5 rounded-lg
+                          p-2.5 sm:p-1.5 rounded-lg
                           bg-white border border-slate-200
                           text-slate-400 hover:text-green-600 hover:border-green-500
                           transition-all duration-200
                           focus:outline-none focus:ring-2 focus:ring-green-500
-                          self-start mt-1
+                          sm:self-start sm:mt-1
                         "
                           title="Оплата реселлеру"
                         >
@@ -1334,12 +1425,12 @@ export const StoreCustomersPage = () => {
                             setHistoryResellerId(reseller.id)
                           }}
                           className="
-                          p-1.5 rounded-lg
+                          p-2.5 sm:p-1.5 rounded-lg
                           bg-white border border-slate-200
                           text-slate-400 hover:text-purple-600 hover:border-purple-500
                           transition-all duration-200
                           focus:outline-none focus:ring-2 focus:ring-purple-500
-                          self-start mt-1
+                          sm:self-start sm:mt-1
                         "
                           title="История операций"
                         >
@@ -1355,19 +1446,22 @@ export const StoreCustomersPage = () => {
         ) : (
           /* Sales Tab Content */
           <div>
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3 mb-4">
               <h3 className="text-lg font-semibold text-slate-800">Продажи магазина</h3>
-              <div className="flex gap-2">
+              {/* Phone: main actions (sale, return) first and large, then export / print / send in one row */}
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+              <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2 order-2 sm:order-1">
                 <button
                   onClick={handleExportSales}
-                  className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+                  className="flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-2 bg-green-600 text-white px-2 sm:px-3 lg:px-4 py-2 rounded-lg hover:bg-green-700 text-xs sm:text-sm lg:text-base whitespace-nowrap"
                 >
                   <Download size={16} />
-                  Экспорт в Excel
+                  <span className="sm:hidden">Excel</span>
+                  <span className="hidden sm:inline">Экспорт в Excel</span>
                 </button>
                 <button
                   onClick={handlePrintSales}
-                  className="flex items-center gap-2 bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-50"
+                  className="flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-2 bg-white border border-slate-300 text-slate-700 px-2 sm:px-3 lg:px-4 py-2 rounded-lg hover:bg-slate-50 text-xs sm:text-sm lg:text-base whitespace-nowrap"
                 >
                   <Printer size={16} />
                   Печать
@@ -1375,15 +1469,17 @@ export const StoreCustomersPage = () => {
                 <button
                   onClick={handleShareSales}
                   disabled={sharingSales}
-                  className="flex items-center gap-2 bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex flex-col sm:flex-row justify-center items-center gap-1 sm:gap-2 bg-white border border-slate-300 text-slate-700 px-2 sm:px-3 lg:px-4 py-2 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm lg:text-base whitespace-nowrap"
                 >
                   {sharingSales ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
                   {sharingSales ? 'Отправка...' : 'Отправить'}
                 </button>
+              </div>
+              <div className="grid grid-cols-2 sm:flex gap-2 order-1 sm:order-2">
                 <button
                   onClick={() => setShowRetailReturnModal(true)}
                   disabled={!isAdmin && me?.store_id !== Number(storeId)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
+                  className={`flex justify-center items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
                       ? 'bg-orange-600 text-white hover:bg-orange-700'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     }`}
@@ -1399,7 +1495,7 @@ export const StoreCustomersPage = () => {
                 <button
                   onClick={() => setShowSalesForm(!showSalesForm)}
                   disabled={!isAdmin && me?.store_id !== Number(storeId)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
+                  className={`flex justify-center items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg ${isAdmin || me?.store_id === Number(storeId)
                       ? 'bg-blue-600 text-white hover:bg-blue-700'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     }`}
@@ -1410,20 +1506,22 @@ export const StoreCustomersPage = () => {
                   }
                 >
                   <Plus size={16} />
-                  Создать продажу
+                  <span className="sm:hidden">Продажа</span>
+                  <span className="hidden sm:inline">Создать продажу</span>
                 </button>
+              </div>
               </div>
             </div>
 
-            {/* Filters */}
-            <div className="bg-white border border-slate-200 rounded-xl p-4 mb-4">
-              <div className="flex flex-wrap gap-4 items-center">
+            {/* Filters: three selects in one row on phones */}
+            <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 mb-4">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-4 sm:items-center">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">День</label>
+                  <label className="block text-xs sm:text-sm font-medium text-slate-700 mb-1">День</label>
                   <select
                     value={selectedDay ?? ''}
                     onChange={(e) => setSelectedDay(e.target.value ? parseInt(e.target.value) : undefined)}
-                    className="border border-slate-300 rounded-lg px-3 py-2"
+                    className="w-full sm:w-auto border border-slate-300 rounded-lg px-2 sm:px-3 py-2 text-sm sm:text-base"
                   >
                     <option value="">Все дни</option>
                     {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
@@ -1434,11 +1532,11 @@ export const StoreCustomersPage = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Месяц</label>
+                  <label className="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Месяц</label>
                   <select
                     value={selectedMonth ?? ''}
                     onChange={(e) => setSelectedMonth(e.target.value ? parseInt(e.target.value) : undefined)}
-                    className="border border-slate-300 rounded-lg px-3 py-2"
+                    className="w-full sm:w-auto border border-slate-300 rounded-lg px-2 sm:px-3 py-2 text-sm sm:text-base"
                   >
                     <option value="">Все месяцы</option>
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((month) => (
@@ -1449,11 +1547,11 @@ export const StoreCustomersPage = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Год</label>
+                  <label className="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Год</label>
                   <select
                     value={selectedYear ?? ''}
                     onChange={(e) => setSelectedYear(e.target.value ? parseInt(e.target.value) : undefined)}
-                    className="border border-slate-300 rounded-lg px-3 py-2"
+                    className="w-full sm:w-auto border border-slate-300 rounded-lg px-2 sm:px-3 py-2 text-sm sm:text-base"
                   >
                     <option value="">Все годы</option>
                     {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - 5 + i).map((year) => (
@@ -1469,7 +1567,7 @@ export const StoreCustomersPage = () => {
                     setSelectedMonth(undefined)
                     setSelectedYear(undefined)
                   }}
-                  className="mt-6 text-sm text-slate-600 hover:text-slate-800"
+                  className="col-span-3 text-left sm:mt-6 text-sm text-blue-600 sm:text-slate-600 hover:text-slate-800"
                 >
                   Сбросить фильтры
                 </button>
@@ -1478,9 +1576,9 @@ export const StoreCustomersPage = () => {
 
             {/* Sales Form */}
             {showSalesForm && (
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-6">
+              <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-6 shadow-sm mb-6">
                 <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-lg font-semibold text-slate-800">Создать продаж</h2>
+                  <h2 className="text-lg font-semibold text-slate-800">Создать продажу</h2>
                   <button
                     onClick={() => {
                       setShowSalesForm(false)
@@ -1501,7 +1599,7 @@ export const StoreCustomersPage = () => {
             )}
 
             {/* Retail / customers switch */}
-            <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Какие продажи показать">
+            <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2 mb-4" role="tablist" aria-label="Какие продажи показать">
               {(
                 [
                   { key: 'all', label: 'Все', sum: retailSalesSum + customerSalesSum },
@@ -1514,14 +1612,14 @@ export const StoreCustomersPage = () => {
                   role="tab"
                   aria-selected={salesChannel === c.key}
                   onClick={() => setSalesChannel(c.key)}
-                  className={`px-4 py-2 rounded-lg text-sm border transition-colors ${
+                  className={`px-2 sm:px-4 py-2 rounded-lg text-sm border transition-colors ${
                     salesChannel === c.key
                       ? 'bg-blue-600 border-blue-600 text-white'
                       : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {c.label}
-                  <span className={`ml-2 font-semibold ${salesChannel === c.key ? 'text-white' : 'text-slate-900'}`}>
+                  <span className={`block sm:inline sm:ml-2 font-semibold ${salesChannel === c.key ? 'text-white' : 'text-slate-900'}`}>
                     {c.sum.toFixed(2)}
                   </span>
                 </button>
@@ -1529,8 +1627,8 @@ export const StoreCustomersPage = () => {
             </div>
 
             {/* Total Sales Summary */}
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
-              <div className="flex justify-between items-center">
+            <div className="bg-green-50 border border-green-200 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
                 <div className="text-green-800">
                   <span className="font-semibold">
                     {salesChannel === 'RETAIL' ? 'Итого в розницу: ' : salesChannel === 'CUSTOMER' ? 'Итого клиентам: ' : 'Итого продаж: '}
@@ -1558,7 +1656,70 @@ export const StoreCustomersPage = () => {
                   : 'У этого магазина нет продаж'}
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              {/* Phone: one card per operation instead of an 8-column table */}
+              <div className="sm:hidden space-y-2">
+                {[...storeSales]
+                  .filter((t) => t.type === 'SALE' || t.type === 'PAYMENT' || t.type === 'RETURN')
+                  .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+                  .map((t) => {
+                    const saleId = t.id || t.transaction_id
+                    const isSale = t.type === 'SALE'
+                    return (
+                      <div
+                        key={`m-${t.channel}-${t.type}-${t.transaction_id}`}
+                        className={`border border-slate-200 rounded-xl p-3 ${isSale ? 'active:bg-slate-50 cursor-pointer' : ''}`}
+                        onClick={() => {
+                          if (isSale && saleId) setSelectedSaleId(saleId)
+                        }}
+                      >
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="min-w-0">
+                            <div className="text-sm font-medium text-slate-900 break-words">
+                              {t.customer_name || (t.channel === 'CUSTOMER' ? 'Клиент' : 'Розница')}
+                            </div>
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              {new Date(t.created_at).toLocaleDateString('ru-RU', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                              })}
+                              {t.created_by_name ? ` · ${t.created_by_name}` : ''}
+                            </div>
+                          </div>
+                          <div
+                            className={`text-base font-semibold whitespace-nowrap ${t.type === 'RETURN' ? 'text-yellow-700' : 'text-slate-900'}`}
+                          >
+                            {t.type === 'RETURN' ? '−' : ''}
+                            {Number(t.amount || 0).toFixed(2)}
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {t.channel === 'CUSTOMER' ? (
+                            <span className="px-2 py-0.5 rounded-full text-xs bg-indigo-100 text-indigo-800">Клиенту</span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">Розница</span>
+                          )}
+                          {isSale ? (
+                            <span className="px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800">Продажа</span>
+                          ) : t.type === 'RETURN' ? (
+                            <span className="px-2 py-0.5 rounded-full text-xs bg-yellow-100 text-yellow-800">Возврат</span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-xs bg-purple-100 text-purple-800">Оплата</span>
+                          )}
+                          {isSale && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-xs ${t.payment_status === 'DEBT' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}
+                            >
+                              {t.payment_status === 'DEBT' ? 'В долг' : 'Оплачено'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+              </div>
+              <div className="hidden sm:block overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200">
                   <thead className="bg-slate-50">
                     <tr>
@@ -1667,6 +1828,7 @@ export const StoreCustomersPage = () => {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         )}
@@ -1674,7 +1836,7 @@ export const StoreCustomersPage = () => {
 
       {/* Payment Modal */}
       {showPaymentModal && selectedDebtorId && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-md">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold text-slate-800">Оплата по долгам</h3>
@@ -1780,7 +1942,7 @@ export const StoreCustomersPage = () => {
 
       {/* Blacklist Modal */}
       {showBlacklistModal && blacklistDebtorId && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-md">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
@@ -1826,7 +1988,7 @@ export const StoreCustomersPage = () => {
 
       {/* Extend Deadline Modal */}
       {showDeadlineModal && deadlineDebtorId && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-md">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
@@ -1878,7 +2040,7 @@ export const StoreCustomersPage = () => {
 
       {/* Add to Blacklist Direct Modal */}
       {showAddBlacklistModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-md">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
@@ -1960,7 +2122,7 @@ export const StoreCustomersPage = () => {
 
       {/* Debtor Details Modal */}
       {selectedDebtorDetailsId && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold text-slate-800">Детали должника</h3>
@@ -2889,12 +3051,13 @@ const StoreSalesForm = ({ initialStoreId, initialWarehouseId, onClose }: StoreSa
         )}
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      {/* Phone: "Создать продажу" on top, full width; the two draft buttons side by side under it */}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
         <button
           type="button"
           onClick={handleSaveDraft}
           disabled={isSavingDraft}
-          className="flex items-center gap-2 bg-gray-100 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-200 disabled:bg-gray-300"
+          className="flex justify-center items-center gap-2 bg-gray-100 text-gray-700 px-3 sm:px-6 py-3 rounded-xl hover:bg-gray-200 disabled:bg-gray-300 text-sm sm:text-base order-2 sm:order-none"
         >
           <Save size={16} /> {isSavingDraft ? 'Сохранение...' : 'Сохранить черновик'}
         </button>
@@ -2902,7 +3065,7 @@ const StoreSalesForm = ({ initialStoreId, initialWarehouseId, onClose }: StoreSa
           type="button"
           onClick={handleLoadDraft}
           disabled={isLoadingDraft}
-          className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-xl hover:bg-gray-50 disabled:bg-gray-100"
+          className="flex justify-center items-center gap-2 bg-white border border-gray-300 text-gray-700 px-3 sm:px-6 py-3 rounded-xl hover:bg-gray-50 disabled:bg-gray-100 text-sm sm:text-base order-3 sm:order-none"
         >
           <FileText size={16} /> {isLoadingDraft ? 'Загрузка...' : 'Загрузить черновик'}
         </button>
@@ -2910,7 +3073,7 @@ const StoreSalesForm = ({ initialStoreId, initialWarehouseId, onClose }: StoreSa
           type="button"
           disabled={isInvalid || isLoading}
           onClick={handleSubmit}
-          className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl disabled:bg-gray-400 ml-auto"
+          className="col-span-2 flex justify-center items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl disabled:bg-gray-400 sm:ml-auto order-1 sm:order-none"
         >
           <PackagePlus size={16} /> Создать продажу
         </button>

@@ -301,7 +301,7 @@ export const CustomerSalesForm = ({
   }
 
   return (
-    <div className="bg-gray-50 border rounded-2xl p-6 space-y-6">
+    <div className="bg-gray-50 border rounded-2xl p-3 sm:p-6 space-y-6">
       <div className="mb-4">
         <label className="text-sm font-medium">Статус оплаты</label>
         <select
@@ -327,7 +327,7 @@ export const CustomerSalesForm = ({
         {items.map((item, i) => {
           const filteredProducts = getFilteredProducts(item.product_name)
           return (
-            <div key={i} className="grid grid-cols-12 gap-4 bg-white border p-3 rounded-xl relative">
+            <div key={i} className="grid grid-cols-12 gap-x-2 gap-y-4 lg:gap-4 bg-white border p-3 rounded-xl relative">
               <div className="col-span-12 lg:col-span-3 relative">
                 <label className="text-xs text-gray-500 lg:hidden">Товар</label>
                 <input

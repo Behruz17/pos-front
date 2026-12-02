@@ -147,7 +147,7 @@ const MissingProductsPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-slate-800">Недостающие товары</h2>
           <p className="text-sm text-slate-500">
@@ -162,11 +162,11 @@ const MissingProductsPage = () => {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:justify-end gap-2 sm:gap-3 min-w-0">
           <button
             onClick={exportToExcel}
             disabled={filteredProducts.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 focus:ring-2 focus:ring-green-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors duration-200"
+            className="col-span-2 flex items-center justify-center gap-2 px-4 py-2.5 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 focus:ring-2 focus:ring-green-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors duration-200"
           >
             <svg
               className="w-4 h-4"
@@ -188,7 +188,7 @@ const MissingProductsPage = () => {
           <button
             onClick={printMissingProducts}
             disabled={filteredProducts.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
             title="Печать"
           >
             <Printer size={16} />
@@ -198,14 +198,14 @@ const MissingProductsPage = () => {
           <button
             onClick={shareMissingProducts}
             disabled={sharing || filteredProducts.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-300 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
             title="Отправить"
           >
             {sharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
             {sharing ? 'Отправка...' : 'Отправить'}
           </button>
 
-          <div className="relative w-full sm:w-72">
+          <div className="relative col-span-2 w-full sm:w-72">
             <svg
               className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               width="18"
@@ -233,7 +233,7 @@ const MissingProductsPage = () => {
           <select
             value={warehouseId ?? ''}
             onChange={(e) => setWarehouseId(e.target.value ? Number(e.target.value) : undefined)}
-            className="w-full sm:w-44 px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500"
+            className="col-span-2 w-full sm:w-44 px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500"
             title="Склад"
           >
             <option value="">Все склады</option>
@@ -242,7 +242,7 @@ const MissingProductsPage = () => {
             ))}
           </select>
 
-          <div className="relative w-full sm:w-48">
+          <div className="relative col-span-2 w-full sm:w-48">
             <svg
               className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               width="18"
@@ -292,7 +292,7 @@ const MissingProductsPage = () => {
         </div>
       </div>
 
-      <div className={`grid gap-4 md:hidden ${isFetching ? 'opacity-60' : ''}`}>
+      <div className={`grid grid-cols-1 gap-4 md:hidden ${isFetching ? 'opacity-60' : ''}`}>
         {filteredProducts.map((product: MissingProduct) => (
           <div
             key={product.id}

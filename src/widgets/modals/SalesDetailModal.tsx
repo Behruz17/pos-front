@@ -209,25 +209,25 @@ export const SalesDetailModal = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <div className="flex items-center gap-3">
-            <Package size={24} className="text-blue-600" />
-            <h2 className="text-xl font-semibold text-slate-800">
+        {/* Header. Below lg the buttons take their own row under the title */}
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-6 border-b">
+          <div className="order-1 flex flex-1 min-w-0 items-center gap-3">
+            <Package size={24} className="shrink-0 text-blue-600" />
+            <h2 className="text-lg sm:text-xl font-semibold text-slate-800">
               Детали продажи #{saleId}
             </h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="order-3 lg:order-2 w-full lg:w-auto grid grid-cols-3 lg:flex items-center gap-2">
             <button
               onClick={exportToExcel}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+              className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-xs sm:text-base bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
             >
               <Download size={18} />
-              <span>Экспорт в Excel</span>
+              <span className="sm:hidden">Excel</span><span className="hidden sm:inline whitespace-nowrap">Экспорт в Excel</span>
             </button>
             <button
               onClick={printSale}
-              className="flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors"
+              className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-xs sm:text-base border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors"
             >
               <Printer size={18} />
               <span>Печать</span>
@@ -235,7 +235,7 @@ export const SalesDetailModal = ({
             <button
               onClick={shareSale}
               disabled={sharing}
-              className="flex items-center gap-2 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 text-xs sm:text-base border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {sharing ? <Loader2 size={18} className="animate-spin" /> : <Share2 size={18} />}
               <span>{sharing ? 'Отправка...' : 'Отправить'}</span>
@@ -243,7 +243,7 @@ export const SalesDetailModal = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-700"
+            className="order-2 lg:order-3 shrink-0 p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-700"
           >
             <X size={20} />
           </button>
@@ -263,7 +263,7 @@ export const SalesDetailModal = ({
         ) : saleData ? (
           <div className="flex-1 overflow-y-auto">
             {/* Sale Info */}
-            <div className="p-6 bg-slate-50 border-b">
+            <div className="p-4 sm:p-6 bg-slate-50 border-b">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="flex items-center gap-2 text-slate-600">
                   <Hash size={16} />
@@ -302,10 +302,10 @@ export const SalesDetailModal = ({
             </div>
 
             {/* Items List */}
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <h3 className="text-lg font-semibold text-slate-800 mb-4">Товары в продаже</h3>
               
-              <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden">
+              <div className="hidden md:block border border-slate-200 rounded-xl overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-50 border-b">
                     <tr>
@@ -354,7 +354,7 @@ export const SalesDetailModal = ({
             </div>
 
             {/* Total */}
-            <div className="p-6 bg-slate-50 border-t">
+            <div className="p-4 sm:p-6 bg-slate-50 border-t">
               <div className="flex justify-end">
                 <div className="w-full max-w-xs">
                   <div className="flex justify-between items-center py-2">
