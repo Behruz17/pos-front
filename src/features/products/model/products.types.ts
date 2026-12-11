@@ -43,6 +43,8 @@ export type TForecastParams = {
   start_month: string // YYYY-MM
   months: 1 | 2 | 3
   warehouse_id?: number
+  /** '1' → also every product with stock 0 or less, even if not sold */
+  include_zero_stock?: '1'
 }
 
 export type TForecastItem = {

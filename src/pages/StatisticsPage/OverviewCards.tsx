@@ -66,7 +66,7 @@ const CurrencyList = ({ items }: { items: { currency: TStatsCurrency; amount: nu
 type Props = { data: TStatisticsOverview; storeSelected: boolean }
 
 export const OverviewCards = ({ data, storeSelected }: Props) => {
-  const { receipts, sales, payments, debts, suppliers, drivers, profit, stock } = data
+  const { receipts, sales, debts, suppliers, drivers, profit, expenses, stock } = data
   const companyWide = storeSelected ? 'По всей компании, не по магазину.' : undefined
 
   return (
@@ -77,25 +77,15 @@ export const OverviewCards = ({ data, storeSelected }: Props) => {
         value={money(sales.net)}
         tone="text-emerald-600"
         lines={[
+          ...(sales.customers && sales.retail
+            ? [
+                { label: `Клиентам (${fmt(sales.customers.count, 0)} чеков)`, value: money(sales.customers.net) },
+                { label: `Розница (${fmt(sales.retail.count, 0)} чеков)`, value: money(sales.retail.net) },
+              ]
+            : []),
           { label: 'Все продажи', value: money(sales.amount) },
           { label: `Возвраты (${fmt(sales.returns_count, 0)})`, value: `−${money(sales.returns_amount)}`, tone: 'text-red-600' },
         ]}
-      />
-      <Card
-        title="Продажи"
-        when="period"
-        value={`${fmt(sales.count, 0)} чеков`}
-        lines={[
-          { label: `Оплачено сразу (${fmt(sales.paid_count, 0)})`, value: money(sales.paid_amount) },
-          { label: `В долг (${fmt(sales.debt_count, 0)})`, value: money(sales.debt_amount) },
-        ]}
-      />
-      <Card
-        title="Карз — продано в долг"
-        when="period"
-        value={money(sales.debt_amount)}
-        tone="text-orange-600"
-        lines={[{ label: 'Чеков в долг', value: fmt(sales.debt_count, 0) }]}
       />
       <Card
         title="Прибыль"
@@ -112,34 +102,46 @@ export const OverviewCards = ({ data, storeSelected }: Props) => {
             : undefined
         }
       />
-      <Card
-        title="Оплаты"
-        when="period"
-        value={money(payments.from_customers.amount)}
-        lines={[
-          { label: `Нам от клиентов (${fmt(payments.from_customers.count, 0)})`, value: money(payments.from_customers.amount) },
-          ...(payments.to_suppliers.length
-            ? payments.to_suppliers.map((s) => ({
-                label: `Мы поставщикам (${fmt(s.count, 0)})`,
-                value: money(s.amount, s.currency),
-              }))
-            : [{ label: 'Мы поставщикам', value: '0' }]),
-          {
-            label: `Мы доставщикам (${fmt(payments.to_drivers.count, 0)})`,
-            value: money(payments.to_drivers.amount, 'dollar'),
-          },
-        ]}
-        note={companyWide && 'Оплаты поставщикам и доставщикам — по всей компании.'}
-      />
+      {expenses && (
+        <Card
+          title="Расходы"
+          when="period"
+          value={money(expenses.amount)}
+          tone="text-red-600"
+          lines={[
+            { label: 'Записей расходов', value: fmt(expenses.count, 0) },
+            {
+              label: 'Прибыль минус расходы',
+              value: money(expenses.net_profit),
+              tone: expenses.net_profit >= 0 ? 'text-emerald-600' : 'text-red-600',
+            },
+          ]}
+        />
+      )}
       <Card
         title="Сумма приходов"
         when="period"
-        value={money(receipts.amount)}
-        lines={[{ label: 'Приходов', value: fmt(receipts.count, 0) }]}
+        value={receipts.amount_usd != null ? money(receipts.amount_usd, 'dollar') : money(receipts.amount)}
+        lines={[
+          { label: 'Приходов', value: fmt(receipts.count, 0) },
+          ...(receipts.amount_usd_old && receipts.rates_old
+            ? [{
+                label: `Из них старые приходы по курсу $1 = ${fmt(receipts.rates_old.yuan_per_usd)} ¥ / ${fmt(receipts.rates_old.somoni_per_usd)} смн`,
+                value: money(receipts.amount_usd_old, 'dollar'),
+              }]
+            : []),
+        ]}
         note={
-          receipts.lines_without_cost > 0
-            ? `${receipts.lines_without_cost} строк прихода без цены закупки не вошли в сумму.`
-            : 'По себестоимости с доставкой.'
+          receipts.amount_usd != null
+            ? [
+                (receipts.lines_without_cost_usd ?? 0) > 0
+                  ? `${receipts.lines_without_cost_usd} строк прихода без цены закупки не вошли в сумму.`
+                  : '',
+                'Новые приходы — с доставкой, старые — без доставки.',
+              ].filter(Boolean).join(' ')
+            : receipts.lines_without_cost > 0
+              ? `${receipts.lines_without_cost} строк прихода без цены закупки не вошли в сумму.`
+              : 'По себестоимости с доставкой.'
         }
       />
       <Card

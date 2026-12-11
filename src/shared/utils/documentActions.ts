@@ -308,7 +308,8 @@ export async function shareRowsAsImage(
   title: string,
   rows: Record<string, string | number>[],
   fileNameBase: string,
-  options?: { subtitle?: string }
+  // caption: text the chat app shows under the image (defaults to the title)
+  options?: { subtitle?: string; caption?: string }
 ) {
   if (!rows.length) {
     toast.error('Нет данных для отправки')
@@ -339,7 +340,9 @@ export async function shareRowsAsImage(
     try {
       const files = blobs.map((blob, i) => new File([blob], fileNames[i], { type: 'image/png' }))
       if (navigator.canShare && navigator.canShare({ files })) {
-        await navigator.share({ files, title })
+        await navigator.share(
+          options?.caption ? { files, title: options.caption, text: options.caption } : { files, title }
+        )
         return
       }
     } catch (error) {

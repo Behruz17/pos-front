@@ -22,6 +22,7 @@ import { useGetProductsQuery } from '@/features/products/api/products.api'
 import { QtyInput } from '@/shared/ui/QtyInput'
 
 import { SalesDetailModal } from '@/widgets/modals/SalesDetailModal'
+import { ProductCodeSearch } from '@/shared/ui/ProductCodeSearch'
 import { Trash2, PackagePlus, Download, Save, FileText, Printer, Share2, Loader2 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { printRows, shareRowsAsImage } from '@/shared/utils/documentActions'
@@ -2900,7 +2901,13 @@ const StoreSalesForm = ({ initialStoreId, initialWarehouseId, onClose }: StoreSa
 
               <div className="col-span-6 lg:col-span-2">
                 <label className="text-xs text-gray-500 lg:hidden">Артикул</label>
-                <div className="w-full border rounded-lg px-3 py-2.5 bg-gray-50">{item.product_code || '—'}</div>
+                <ProductCodeSearch
+                  value={item.product_code || ''}
+                  selected={!!item.product_id}
+                  products={products}
+                  onType={(code) => updateItem(i, { product_code: code, product_id: 0, product_name: '' })}
+                  onSelect={(p) => handleProductSelect(p.id, p.name, p.product_code, i)}
+                />
               </div>
 
               <div className="col-span-6 lg:col-span-2">

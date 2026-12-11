@@ -142,6 +142,26 @@ const AdminReceiptForm = ({
   const pricesInSomoni = rateToUsdNum > 0 && usdToSomoniNum > 0
   const [selectedProductIndices, setSelectedProductIndices] = useState<Set<number>>(new Set())
   const [focusedRowIndex, setFocusedRowIndex] = useState<number | null>(null)
+  const [focusedCodeRowIndex, setFocusedCodeRowIndex] = useState<number | null>(null)
+
+  // Existing products matching the typed text by name or by article (product code)
+  const matchProducts = (query: string) => {
+    const q = query.trim().toLowerCase()
+    // A product id here means the row already has an existing product: nothing to suggest
+    if (!q || products.some((p) => p.id.toString() === query)) return []
+    return products.filter(
+      (p) =>
+        p.name.toLowerCase() !== q &&
+        (p.name.toLowerCase().includes(q) || (p.product_code || '').toLowerCase().includes(q))
+    )
+  }
+
+  // Suggestions for the article field: only while the row has no existing product chosen
+  const matchProductsByCode = (query: string, productId: string) => {
+    const q = query.trim().toLowerCase()
+    if (!q || (productId && !isNaN(Number(productId)))) return []
+    return products.filter((p) => (p.product_code || '').toLowerCase().includes(q))
+  }
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // State for Excel import
@@ -943,11 +963,8 @@ const AdminReceiptForm = ({
                 onKeyDown={(e) => {
                   // Handle Enter key to select the first suggestion if available
                   if (e.key === 'Enter') {
-                    const filteredProducts = products.filter(
-                      (p) =>
-                        p.name.toLowerCase().includes((item.product_id || '').toLowerCase()) &&
-                        p.name.toLowerCase() !== (item.product_id || '').toLowerCase() // Don't re-select the same product
-                    )
+                    // Name or article; an exact name match is not re-selected
+                    const filteredProducts = selectedProductIndices.has(i) ? [] : matchProducts(item.product_id || '')
                     if (filteredProducts.length > 0) {
                       updateItem(i, { product_id: filteredProducts[0].id.toString(), product_name: filteredProducts[0].name })
                       e.preventDefault() // Prevent moving to next field
@@ -965,34 +982,24 @@ const AdminReceiptForm = ({
                   }
                 }}
                 className="w-full border rounded px-2 py-1.5 text-sm"
-                placeholder="Начните вводить название товара..."
+                placeholder="Название или артикул товара..."
                 autoFocus={i === 0}
               />
               {item.product_id &&
                 !selectedProductIndices.has(i) &&
                 focusedRowIndex === i &&
-                products.filter((p) => {
-                  const searchValue = item.product_id || ''
-                  return (
-                    p.name.toLowerCase().includes(searchValue.toLowerCase()) &&
-                    p.name.toLowerCase() !== searchValue.toLowerCase()
-                  )
-                }).length > 0 && (
-                  <div className="absolute z-10 w-full bg-white border border-gray-300 rounded shadow-lg max-h-40 overflow-y-auto mt-1">
-                    {products
-                      .filter(
-                        (p) =>
-                          p.name.toLowerCase().includes((item.product_id || '').toLowerCase()) &&
-                          p.name.toLowerCase() !== (item.product_id || '').toLowerCase()
-                      )
-                      .slice(0, 5)
+                matchProducts(item.product_id || '').length > 0 && (
+                  <div className="absolute z-10 w-full min-w-[260px] bg-white border border-gray-300 rounded shadow-lg max-h-48 overflow-y-auto mt-1">
+                    {matchProducts(item.product_id || '')
+                      .slice(0, 8)
                       .map((p) => (
                         <div
                           key={p.id}
                           className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
                           onMouseDown={() => updateItem(i, { product_id: p.id.toString() })}
                         >
-                          {p.name}
+                          <div className="text-sm">{p.name}</div>
+                          {p.product_code && <div className="text-xs text-gray-500 font-mono">{p.product_code}</div>}
                         </div>
                       ))}
                   </div>
@@ -1000,7 +1007,7 @@ const AdminReceiptForm = ({
             </div>
           </div>
 
-          <div className="col-span-6 lg:col-span-1">
+          <div className="col-span-6 lg:col-span-1 relative">
             <label className="text-xs text-gray-500 lg:hidden">Артикул</label>
             <input
               ref={(el) => {
@@ -1011,7 +1018,20 @@ const AdminReceiptForm = ({
               }}
               value={item.product_code}
               onChange={(e) => updateItem(i, { product_code: e.target.value })}
-              onKeyDown={(e) => handleKeyDown(e, i, 'product_code')}
+              onFocus={() => setFocusedCodeRowIndex(i)}
+              onBlur={() => setFocusedCodeRowIndex(null)}
+              onKeyDown={(e) => {
+                // Enter picks the existing product with this article (exact match first)
+                const found = matchProductsByCode(item.product_code, item.product_id)
+                if (e.key === 'Enter' && found.length > 0) {
+                  const code = item.product_code.trim().toLowerCase()
+                  const pick = found.find((p) => (p.product_code || '').toLowerCase() === code) || found[0]
+                  updateItem(i, { product_id: pick.id.toString() })
+                  e.preventDefault()
+                  return
+                }
+                handleKeyDown(e, i, 'product_code')
+              }}
               className={`w-full border rounded px-2 py-1.5 text-sm ${
                 isDuplicateCode(i, item.product_code, item.product_id)
                   ? 'border-red-500 bg-red-50'
@@ -1019,6 +1039,22 @@ const AdminReceiptForm = ({
               }`}
               placeholder="Введите артикул товара..."
             />
+            {focusedCodeRowIndex === i && matchProductsByCode(item.product_code, item.product_id).length > 0 && (
+              <div className="absolute z-10 w-64 bg-white border border-gray-300 rounded shadow-lg max-h-48 overflow-y-auto mt-1">
+                {matchProductsByCode(item.product_code, item.product_id)
+                  .slice(0, 8)
+                  .map((p) => (
+                    <div
+                      key={p.id}
+                      className="px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                      onMouseDown={() => updateItem(i, { product_id: p.id.toString() })}
+                    >
+                      <div className="text-xs text-gray-500 font-mono">{p.product_code}</div>
+                      <div className="text-sm">{p.name}</div>
+                    </div>
+                  ))}
+              </div>
+            )}
             {isDuplicateCode(i, item.product_code, item.product_id) && (
               <p className="text-xs text-red-600 mt-1">Артикул уже существует</p>
             )}

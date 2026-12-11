@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Printer, Share2, Loader2, Search, Download } from 'lucide-react';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import { Printer, Share2, Loader2, Search, Download, ChevronDown } from 'lucide-react';
 import { useGetProductForecastQuery } from '@/features/products/api/products.api';
 import { useGetSuppliersQuery } from '@/features/suppliers/api/suppliers.api';
 import { useGetWarehousesQuery } from '@/features/warehouses/api/warehouses.api';
@@ -41,18 +41,94 @@ type Row = {
   sourceIds: number[];
 };
 
+type SourceKey = number | 'none';
+
+// Dropdown with checkboxes: pick several suppliers / resellers; nothing picked = all
+const SourcePicker = ({
+  allLabel,
+  options,
+  selected,
+  selectedNames,
+  onChange,
+}: {
+  allLabel: string;
+  options: { id: SourceKey; name: string }[];
+  selected: SourceKey[];
+  selectedNames: string[];
+  onChange: (v: SourceKey[]) => void;
+}) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+
+  const toggle = (id: SourceKey) =>
+    onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+
+  const q = query.trim().toLowerCase();
+  const shown = q ? options.filter((o) => o.name.toLowerCase().includes(q)) : options;
+  const label =
+    selected.length === 0 ? allLabel : selected.length === 1 ? selectedNames[0] : `Выбрано: ${selected.length}`;
+
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} title={selectedNames.join(', ')}
+        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-blue-500">
+        <span className="truncate">{label}</span>
+        <ChevronDown size={16} className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute z-20 mt-1 w-full min-w-[240px] rounded-xl border border-slate-200 bg-white shadow-lg">
+          <div className="p-2 border-b border-slate-100">
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Поиск…" autoFocus
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div className="max-h-64 overflow-y-auto py-1">
+            {shown.map((o) => (
+              <label key={o.id} className="flex items-center gap-2 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" checked={selected.includes(o.id)} onChange={() => toggle(o.id)}
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600" />
+                <span className="truncate">{o.name}</span>
+              </label>
+            ))}
+            {shown.length === 0 && <div className="px-3 py-2 text-sm text-slate-400">Не найдено</div>}
+          </div>
+          {selected.length > 0 && (
+            <div className="p-2 border-t border-slate-100">
+              <button type="button" onClick={() => onChange([])}
+                className="w-full py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-lg">
+                Сбросить ({allLabel.toLowerCase()})
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const PurchaseForecastPage = () => {
   const [mode, setMode] = useState<Mode>('sales');
   const [startMonth, setStartMonth] = useState(currentMonth());
   const [months, setMonths] = useState<1 | 2 | 3>(3);
   const [warehouseId, setWarehouseId] = useState<number | undefined>(undefined);
   const [search, setSearch] = useState('');
-  // Supplier (sales mode) or reseller (resellers mode); 'none' = without one
-  const [source, setSource] = useState<number | null | 'none'>(null);
+  // Suppliers (sales mode) or resellers (resellers mode); 'none' = without one; empty = all
+  const [sources, setSources] = useState<SourceKey[]>([]);
   const [sharing, setSharing] = useState(false);
+  // Show only products with stock 0 (or less); in sales mode also those not sold last year
+  const [zeroOnly, setZeroOnly] = useState(false);
 
   const { data, isLoading, isFetching, isError } = useGetProductForecastQuery(
-    { start_month: startMonth, months, warehouse_id: warehouseId },
+    { start_month: startMonth, months, warehouse_id: warehouseId, include_zero_stock: zeroOnly ? '1' : undefined },
     { skip: !/^\d{4}-\d{2}$/.test(startMonth) },
   );
   const { data: suppliers = [] } = useGetSuppliersQuery();
@@ -105,30 +181,35 @@ const PurchaseForecastPage = () => {
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((p) => {
+      if (zeroOnly && p.total_stock > 0) return false;
       if (q && !(
         p.name.toLowerCase().includes(q) ||
         (p.product_code || '').toLowerCase().includes(q) ||
         (p.manufacturer || '').toLowerCase().includes(q)
       )) return false;
-      if (source === 'none') return p.sourceIds.length === 0;
-      if (source !== null) return p.sourceIds.includes(source);
-      return true;
+      if (sources.length === 0) return true;
+      if (p.sourceIds.length === 0) return sources.includes('none');
+      return p.sourceIds.some((id) => sources.includes(id));
     });
-  }, [rows, search, source]);
+  }, [rows, search, sources, zeroOnly]);
 
   const totalShortage = useMemo(() => filteredRows.reduce((sum, p) => sum + p.shortage, 0), [filteredRows]);
 
   const switchMode = (m: Mode) => {
     setMode(m);
-    setSource(null); // supplier and reseller ids are different things
+    setSources([]); // supplier and reseller ids are different things
   };
 
   const qtyLabel = mode === 'sales' ? 'Продано в прошлом году' : 'Взяли у ресселеров';
   const sourceLabel = mode === 'sales' ? 'Поставщик' : 'Ресселер';
   const periodText = period ? `${fmtDate(period.from)} – ${fmtDate(period.to)}` : '';
-  const title = period
+  // Names of the chosen suppliers / resellers, for the button and the exported title
+  const sourceNames = sources.map((k) =>
+    k === 'none' ? 'Без поставщика' : sourceOptions.find((o) => o.id === k)?.name || supplierMap.get(k) || `#${k}`
+  );
+  const title = (period
     ? `Прогноз закупки — ${mode === 'sales' ? 'по продажам' : 'взяли у ресселеров'} (${monthLabel(period.from)} – ${monthLabel(period.to)})`
-    : 'Прогноз закупки';
+    : 'Прогноз закупки') + (zeroOnly ? ' — остаток 0' : '') + (sourceNames.length ? ` — ${sourceNames.join(', ')}` : '');
 
   // Reseller data starts later than sales data: warn when the period is before it
   const noResellerData =
@@ -244,20 +325,19 @@ const PurchaseForecastPage = () => {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-xs text-slate-500">
-          {sourceLabel}
-          <select
-            value={source === null ? '' : source}
-            onChange={(e) => {
-              const v = e.target.value;
-              setSource(v === '' ? null : v === 'none' ? 'none' : Number(v));
-            }}
-            className="px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:ring-2 focus:ring-blue-500">
-            <option value="">{mode === 'sales' ? 'Все поставщики' : 'Все ресселеры'}</option>
-            {mode === 'sales' && <option value="none">Без поставщика</option>}
-            {sourceOptions.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-        </label>
+        <div className="flex flex-col gap-1 text-xs text-slate-500">
+          {mode === 'sales' ? 'Поставщики' : 'Ресселеры'}
+          <SourcePicker
+            allLabel={mode === 'sales' ? 'Все поставщики' : 'Все ресселеры'}
+            options={[
+              ...(mode === 'sales' ? [{ id: 'none' as const, name: 'Без поставщика' }] : []),
+              ...sourceOptions,
+            ]}
+            selected={sources}
+            selectedNames={sourceNames}
+            onChange={setSources}
+          />
+        </div>
 
         <label className="flex flex-col gap-1 text-xs text-slate-500">
           Поиск
@@ -268,6 +348,13 @@ const PurchaseForecastPage = () => {
           </div>
         </label>
       </div>
+
+      <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
+        <input type="checkbox" checked={zeroOnly} onChange={(e) => setZeroOnly(e.target.checked)}
+          className="h-4 w-4 rounded border-slate-300 text-blue-600" />
+        Только товары с остатком 0
+        {mode === 'sales' && <span className="text-xs text-slate-400">(все, даже если в прошлом году не продавались)</span>}
+      </label>
 
       {noResellerData && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">

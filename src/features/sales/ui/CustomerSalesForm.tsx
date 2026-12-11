@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { ProductCodeSearch } from '@/shared/ui/ProductCodeSearch'
 import { Trash2, PackagePlus, AlertTriangle, X, Save, FileText, ChevronDown } from 'lucide-react'
 import { useCreateSaleMutation, useCreateSaleDraftMutation, useGetSaleDraftsQuery, useDeleteSaleDraftMutation } from '../api/sales.api'
 import { useGetProductsQuery } from '@/features/products/api/products.api'
@@ -362,7 +363,13 @@ export const CustomerSalesForm = ({
 
               <div className="col-span-6 lg:col-span-2">
                 <label className="text-xs text-gray-500 lg:hidden">Артикул</label>
-                <div className="w-full border rounded-lg px-3 py-2.5 bg-gray-50">{item.product_code || '—'}</div>
+                <ProductCodeSearch
+                  value={item.product_code || ''}
+                  selected={!!item.product_id}
+                  products={products}
+                  onType={(code) => updateItem(i, { product_code: code, product_id: 0, product_name: '' })}
+                  onSelect={(p) => handleProductSelect(p.id, p.name, p.product_code, i)}
+                />
               </div>
 
               <div className="col-span-6 lg:col-span-2">

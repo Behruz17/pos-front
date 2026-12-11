@@ -160,6 +160,14 @@ export const SalesDetailModal = ({
     printHtml(`Детали продажи #${saleId}`, bodyHtml);
   };
 
+  // Caption under the shared photo in the chat: the customer's remaining debt
+  const shareCaption = () => {
+    if (!saleData?.customer_id || saleData.customer_balance == null) return undefined;
+    const balance = Number(saleData.customer_balance);
+    if (balance > 0) return `Переплата: ${balance.toLocaleString('ru-RU')} с`;
+    return `Остаток долга: ${Math.abs(balance).toLocaleString('ru-RU')} с`;
+  };
+
   const shareSale = async () => {
     if (!saleData) return;
 
@@ -197,6 +205,7 @@ export const SalesDetailModal = ({
         `sale_${saleId}_${new Date().toISOString().split('T')[0]}`,
         {
           subtitle: `Клиент: ${saleData.customer_name || '—'} | Дата: ${new Date(saleData.created_at).toLocaleDateString('ru-RU')}`,
+          caption: shareCaption(),
         }
       );
     } finally {
