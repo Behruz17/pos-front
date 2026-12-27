@@ -80,6 +80,29 @@ export type TForecastResponse = {
   reseller_data_from: string | null
 }
 
+// Products out of stock for the whole period last year
+export type TNotStockedItem = {
+  id: number
+  name: string
+  manufacturer: string | null
+  product_code: string | null
+  image: string | null
+  created_date: string // YYYY-MM-DD
+  /** The product was added to the system after the period */
+  added_later: boolean
+  total_stock: number
+  /** Sold (minus returns) since the end of the period */
+  sold_after: number
+  last_supplier_id: number | null
+}
+
+export type TNotStockedResponse = {
+  period: { from: string; to: string }
+  // First receipt in the system, YYYY-MM-DD (null if none)
+  data_from: string | null
+  items: TNotStockedItem[]
+}
+
 export type TProductStatsItem = {
   product_id: number
   name: string

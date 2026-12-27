@@ -8,6 +8,7 @@ import type {
   TProductStatsResponse,
   TForecastParams,
   TForecastResponse,
+  TNotStockedResponse,
 } from '../model/products.types'
 import { productDtoSchema, missingProductSchema } from '../model/products.schemas'
 import type { TDefaultResponse } from '@/shared/types'
@@ -71,6 +72,14 @@ export const productsApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Products'],
     }),
+    getNotStockedProducts: build.query<TNotStockedResponse, Omit<TForecastParams, 'include_zero_stock'>>({
+      query: (params) => ({
+        url: '/products/forecast/not-stocked',
+        method: 'GET',
+        params: Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined)),
+      }),
+      providesTags: ['Products'],
+    }),
     getProductStatistics: build.query<TProductStatsResponse, TProductStatsParams>({
       query: (params) => ({
         url: '/products/statistics',
@@ -91,5 +100,6 @@ export const {
   usePatchProductCurrencyMutation,
   useGetMissingProductsQuery,
   useGetProductForecastQuery,
+  useGetNotStockedProductsQuery,
   useGetProductStatisticsQuery,
 } = productsApi
